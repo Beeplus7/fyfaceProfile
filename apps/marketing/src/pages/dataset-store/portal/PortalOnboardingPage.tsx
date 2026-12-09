@@ -72,7 +72,8 @@ function StepInput({
 export default function PortalOnboardingPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const side = isSide(params.get('side')) ? params.get('side')! : loadPortalSession()?.primary || 'supply';
+  const requested = params.get('side');
+  const side: PortalSide = isSide(requested) ? requested : loadPortalSession()?.primary || 'supply';
   const meta = SIDES.find((s) => s.id === side)!;
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [value, setValue] = useState<unknown>(undefined);

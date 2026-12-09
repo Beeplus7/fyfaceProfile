@@ -21,7 +21,8 @@ export default function PortalAuthPage({ mode }: { mode: 'signin' | 'signup' }) 
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const existing = loadPortalSession();
-  const initialSide = isSide(params.get('side')) ? params.get('side')! : existing?.primary || 'supply';
+  const requested = params.get('side');
+  const initialSide: PortalSide = isSide(requested) ? requested : existing?.primary || 'supply';
   const [side, setSide] = useState<PortalSide>(initialSide);
   const [name, setName] = useState(existing?.name || '');
   const [email, setEmail] = useState(existing?.email || '');
