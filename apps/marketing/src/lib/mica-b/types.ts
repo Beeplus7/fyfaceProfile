@@ -1,5 +1,7 @@
 import type { ChatMessage, SkillCategory } from '../mica/types';
 
+export type { SkillCategory };
+
 export type BuyerLevel = 0 | 1 | 2 | 3 | 4 | 5;
 export type BuyerPhaseId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type BuyerType = 'foundation' | 'robotics' | 'enterprise' | 'research';
