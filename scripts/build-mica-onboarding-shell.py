@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Build the HTML served at /dataset-store/contributors/onboarding.
+"""Build hybrid onboarding shells for Meta / crawlers.
 
-Puts the full MICA text inside #root so Meta / crawlers that do not run JS
+Profile `mica` → /dataset-store/contributors/onboarding
+Profile `mica-b` → /dataset-store/buyers/onboarding
+
+Puts the full twin text inside #root so Meta / crawlers that do not run JS
 still see the page. The live SPA scripts stay in the document, so people
 get the same companion — React replaces #root on boot.
 """
@@ -14,15 +17,39 @@ from pathlib import Path
 INDEX = Path(sys.argv[1] if len(sys.argv) > 1 else "/var/www/myfaceprofile/index.html")
 TWIN = Path(sys.argv[2] if len(sys.argv) > 2 else "/var/www/myfaceprofile/exchange-ai-readable.html")
 OUT = Path(sys.argv[3] if len(sys.argv) > 3 else "/var/www/myfaceprofile/mica-onboarding-shell.html")
+PROFILE = sys.argv[4] if len(sys.argv) > 4 else "mica"
 
-URL = "https://myfaceprofile.aikova.co.uk/dataset-store/contributors/onboarding"
-TITLE = "MICA — MyFace Intelligent Capture Assistant"
-DESC = (
-    "MICA is the MyFace AI companion for contributor onboarding — chat on the front, "
-    "structured memory on the back. Intelligence before production. Guidance during "
-    "production. Validated data after production. Guide the objective. Preserve the "
-    "human behaviour. Validate the evidence."
-)
+PROFILES = {
+    "mica": {
+        "url": "https://myfaceprofile.aikova.co.uk/dataset-store/contributors/onboarding",
+        "title": "MICA — MyFace Intelligent Capture Assistant",
+        "og": "MICA — AI companion, not a form",
+        "mark": "mica",
+        "desc": (
+            "MICA is the MyFace AI companion for contributor onboarding — chat on the front, "
+            "structured memory on the back. Intelligence before production. Guidance during "
+            "production. Validated data after production. Guide the objective. Preserve the "
+            "human behaviour. Validate the evidence."
+        ),
+    },
+    "mica-b": {
+        "url": "https://myfaceprofile.aikova.co.uk/dataset-store/buyers/onboarding",
+        "title": "MICA-B — MyFace Buyer Gateway",
+        "og": "MICA-B — Buyer Companion, not a form",
+        "mark": "mica-b",
+        "desc": (
+            "MICA-B is the MyFace Buyer Companion. I’ll help you specify the exact data your "
+            "model needs, so we only collect what you can actually use. Pilot first: 10 videos, "
+            "7 days. No Day-1 volume order."
+        ),
+    },
+}
+cfg = PROFILES.get(PROFILE, PROFILES["mica"])
+URL = cfg["url"]
+TITLE = cfg["title"]
+DESC = cfg["desc"]
+OG_TITLE = cfg["og"]
+MARK = cfg["mark"]
 
 index = INDEX.read_text()
 twin = TWIN.read_text()
@@ -41,12 +68,16 @@ ld = re.search(
 
 root = (
     '<div id="root">'
-    '<div class="mica-crawler-source" data-ai-readable="mica" data-url="' + URL + '">'
+    f'<div class="mica-crawler-source" data-ai-readable="{MARK}" data-url="{URL}">'
     + main_html
     + "</div></div>"
 )
 
 html = index
+# Index noscript is product-agnostic leftover. Never let contributor noscript
+# leak into the buyer shell (crawlers that prefer <noscript> would cite MICA).
+html = re.sub(r"<noscript\b[^>]*>.*?</noscript>", "", html, flags=re.I | re.S)
+
 if '<div id="root"></div>' in html:
     html = html.replace('<div id="root"></div>', root, 1)
 else:
@@ -72,7 +103,7 @@ def replace_meta(doc: str, attr: str, value: str) -> str:
     return doc
 
 html = replace_meta(html, "name=\"description\"", DESC)
-html = replace_meta(html, "property=\"og:title\"", "MICA — AI companion, not a form")
+html = replace_meta(html, "property=\"og:title\"", OG_TITLE)
 html = replace_meta(html, "property=\"og:description\"", DESC)
 html = replace_meta(html, "property=\"og:url\"", URL)
 html = replace_meta(html, "name=\"twitter:title\"", TITLE)
@@ -100,6 +131,31 @@ if ld:
 head_extra.append(f'<link rel="canonical" href="{URL}" />')
 if "</head>" in html:
     html = html.replace("</head>", "\n".join(head_extra) + "\n</head>", 1)
+
+NOSCRIPT = {
+    "mica": (
+        '<noscript><main style="max-width:920px;margin:0 auto;padding:32px 20px;'
+        'font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF">'
+        '<h1>MICA — MyFace Intelligent Capture Assistant</h1>'
+        '<p>JavaScript is required for the live companion. Full no-JS text: '
+        '<a href="/exchange-ai-readable.html">/exchange-ai-readable.html</a>. '
+        'Live: <a href="/dataset-store/contributors/onboarding">'
+        '/dataset-store/contributors/onboarding</a>.</p></main></noscript>'
+    ),
+    "mica-b": (
+        '<noscript><main style="max-width:920px;margin:0 auto;padding:32px 20px;'
+        'font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF">'
+        '<h1>MICA-B — MyFace Buyer Companion</h1>'
+        '<p>JavaScript is required for the live companion. Full no-JS text: '
+        '<a href="/buyer-ai-readable.html">/buyer-ai-readable.html</a>. '
+        'Live: <a href="/dataset-store/buyers/onboarding">'
+        '/dataset-store/buyers/onboarding</a>. This is not contributor onboarding.</p>'
+        '</main></noscript>'
+    ),
+}
+ns = NOSCRIPT.get(PROFILE, NOSCRIPT["mica"])
+if "</body>" in html:
+    html = html.replace("</body>", ns + "\n</body>", 1)
 
 OUT.write_text(html)
 print("wrote", OUT, "bytes", OUT.stat().st_size)

@@ -4,6 +4,7 @@
 Does not add visible body text when JavaScript runs. Humans keep the SPA.
 """
 from pathlib import Path
+import re
 import sys
 
 index = Path(sys.argv[1] if len(sys.argv) > 1 else "apps/marketing/dist/index.html")
@@ -17,22 +18,22 @@ DESC = (
 EXCHANGE_LINK = (
     '    <link rel="alternate" href="/exchange-ai-readable.html" '
     'title="AI-readable HTML (Exchange + MICA)" />\n'
+    '    <link rel="alternate" href="/buyer-ai-readable.html" '
+    'title="AI-readable HTML (Buyer + MICA-B)" />\n'
 )
 
 NOSCRIPT = """    <noscript>
       <main style="max-width:920px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF;min-height:100vh">
-        <h1>MyFace Physical AI Data Exchange — MICA</h1>
-        <p>JavaScript is required for the live companion. This no-JS fallback is for crawlers and readers without JS. The interactive page is unchanged when JS is on.</p>
+        <h1>MyFace Physical AI Data Exchange</h1>
+        <p>JavaScript is required for the live companions. Two products, two no-JS twins — do not merge them.</p>
+        <p><strong>Contributor MICA</strong>:
+          <a href="/dataset-store/contributors/onboarding">/dataset-store/contributors/onboarding</a> ·
+          <a href="/exchange-ai-readable.html">exchange-ai-readable.html</a></p>
+        <p><strong>Buyer MICA-B</strong> (what are you training?, B0–B5, pilot 10 videos / 7 days):
+          <a href="/dataset-store/buyers/onboarding">/dataset-store/buyers/onboarding</a> ·
+          <a href="/buyer-ai-readable.html">buyer-ai-readable.html</a></p>
         <p><strong>Intelligence before production. Guidance during production. Validated data after production.</strong></p>
-        <p><strong>Guide the objective. Preserve the human behaviour. Validate the evidence.</strong></p>
-        <p>MICA is an AI companion, not a form. Chat on the front. Structured memory on the back. Onboarding creates Memory. Memory feeds UPRM.</p>
-        <p>
-          Full text:
-          <a href="/exchange-ai-readable.html">Exchange + MICA (no JS)</a> ·
-          <a href="/myface-ai-readable.html">Profile OS (no JS)</a> ·
-          <a href="/llms.txt">llms.txt</a> ·
-          <a href="/dataset-store/contributors/onboarding">Live MICA companion</a>
-        </p>
+        <p><a href="/llms.txt">llms.txt</a> · <a href="/myface-ai-readable.html">Profile OS (no JS)</a></p>
       </main>
     </noscript>
 """
@@ -68,7 +69,25 @@ if 'href="/llms.txt"' not in html and "href='/llms.txt'" not in html:
 if "exchange-ai-readable.html" not in html and "</head>" in html:
     html = html.replace("</head>", EXCHANGE_LINK + "</head>", 1)
 
-if "<noscript>" not in html and "</body>" in html:
+if "buyer-ai-readable.html" not in html and "</head>" in html:
+    html = html.replace(
+        "</head>",
+        '    <link rel="alternate" href="/buyer-ai-readable.html" '
+        'title="AI-readable HTML (Buyer + MICA-B)" />\n</head>',
+        1,
+    )
+
+if re.search(r"<noscript\b", html, flags=re.I):
+    html, n = re.subn(
+        r"<noscript\b[^>]*>.*?</noscript>",
+        NOSCRIPT.strip(),
+        html,
+        count=1,
+        flags=re.I | re.S,
+    )
+    if n != 1 and "</body>" in html:
+        html = html.replace("</body>", NOSCRIPT + "</body>", 1)
+elif "</body>" in html:
     html = html.replace("</body>", NOSCRIPT + "</body>", 1)
 
 index.write_text(html)
