@@ -22,6 +22,12 @@ import ProjectDetailPage from './pages/ProjectDetailPage';
 import ProjectsPage from './pages/ProjectsPage';
 import ProductionReadinessPage from './pages/readiness/ProductionReadinessPage';
 import B2BDatasetStorePage from './pages/B2BDatasetStorePage';
+import BuyersLandingPage from './pages/dataset-store/BuyersLandingPage';
+import ContributorsLandingPage from './pages/dataset-store/ContributorsLandingPage';
+import PortalPage from './pages/dataset-store/portal/PortalPage';
+import PortalAuthPage from './pages/dataset-store/portal/PortalAuthPage';
+import PortalOnboardingPage from './pages/dataset-store/portal/PortalOnboardingPage';
+import PortalRoomPage from './pages/dataset-store/portal/PortalRoomPage';
 import GoLiveExpenditurePage from './pages/GoLiveExpenditurePage';
 import RevenueModelPage from './pages/RevenueModelPage';
 import SitemapPage from './pages/SitemapPage';
@@ -77,6 +83,20 @@ export default function App() {
             <Route path="studio/workcut" element={<WorkCutStudioPage />} />
           </Route>
 
+          {/* Physical AI Data Exchange — standalone, own chrome */}
+          <Route path="dataset-store" element={<B2BDatasetStorePage />} />
+          <Route path="dataset-store/buyers" element={<BuyersLandingPage />} />
+          <Route path="dataset-store/contributors" element={<ContributorsLandingPage />} />
+          <Route path="dataset-store/portal" element={<PortalPage />} />
+          <Route path="dataset-store/portal/signin" element={<PortalAuthPage mode="signin" />} />
+          <Route path="dataset-store/portal/signup" element={<PortalAuthPage mode="signup" />} />
+          <Route path="dataset-store/portal/onboarding" element={<PortalOnboardingPage />} />
+          <Route path="dataset-store/portal/demand" element={<PortalRoomPage side="demand" />} />
+          <Route path="dataset-store/portal/supply" element={<PortalRoomPage side="supply" />} />
+          <Route path="dataset-store/portal/control" element={<PortalRoomPage side="control" />} />
+          <Route path="portal" element={<Navigate to="/dataset-store/portal" replace />} />
+          <Route path="b2b-dataset-store" element={<Navigate to="/dataset-store" replace />} />
+
           {/* Marketing site */}
           <Route element={<AppLayout />}>
             <Route index element={<HomePage />} />
@@ -92,8 +112,6 @@ export default function App() {
             <Route path="revenue" element={<Navigate to="/revenue-model" replace />} />
             <Route path="go-live-expenditure" element={<GoLiveExpenditurePage />} />
             <Route path="go-live" element={<Navigate to="/go-live-expenditure" replace />} />
-            <Route path="dataset-store" element={<B2BDatasetStorePage />} />
-            <Route path="b2b-dataset-store" element={<Navigate to="/dataset-store" replace />} />
             <Route path="video-to-cash" element={<VideoToCashPage />} />
             <Route path="capture-guide" element={<Navigate to="/video-to-cash" replace />} />
             <Route path="verticals" element={<VerticalsPage />} />

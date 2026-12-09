@@ -7,7 +7,6 @@ import {
   X,
   Plus,
   Check,
-  ShieldCheck,
   Wallet,
   MapPin,
   Star,
@@ -27,6 +26,9 @@ import {
   type SupplierListing,
 } from '../lib/datasetStore';
 import { isSupabaseConfigured } from '../lib/supabase';
+import ExchangeHeader from './dataset-store/ExchangeHeader';
+import ExchangeHero from './dataset-store/ExchangeHero';
+import ExchangeInfographics from './dataset-store/ExchangeInfographics';
 
 type Dataset = {
   id: string;
@@ -147,6 +149,7 @@ export default function B2BDatasetStorePage() {
   };
 
   useEffect(() => {
+    document.title = 'MyFace Physical AI Data Exchange';
     reloadListings();
     listCatalog().then((res) => {
       if (res.source === 'supabase' && res.rows.length) {
@@ -323,179 +326,25 @@ export default function B2BDatasetStorePage() {
   return (
     <div
       data-safe-area-inset-root
-      className="b2b-store min-h-screen overflow-x-clip bg-[#FFFDF7] text-[#0A1931] selection:bg-[#FFC300]/35"
+      className="px-exchange-root min-h-screen overflow-x-clip"
       style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)' }}
     >
-      <div className="bg-[#0A1931] px-4 py-3 text-center text-[12px] text-white sm:text-[13px]">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-center gap-2">
-          <span className="font-mono2 text-[#8FFF4A]">B2B DATASET MARKETPLACE</span>
-          <span className="hidden opacity-40 sm:inline">•</span>
-          <span>Verified African + UK work video for Physical AI · Consent-first</span>
-          <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold">
-            {isSupabaseConfigured ? 'Supabase ready' : 'Demo mode'}
-          </span>
-        </div>
-      </div>
+      <ExchangeHeader cartCount={cart.length} onCart={() => setCartOpen(true)} />
+      <ExchangeHero />
+      <ExchangeInfographics />
 
-      <div className="sticky top-[calc(64px+var(--safe-area-inset-top))] z-30 border-b border-[#D4CBB8] bg-[#FFFDF7]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-3 px-4 py-3">
-          <div className="relative min-w-0 flex-1">
-            <div className="flex max-w-[720px] items-center gap-2 rounded-full border border-[#D4CBB8] bg-[#F0E9DB] px-4 py-2.5">
-              <Search size={17} className="shrink-0 text-[#5B6470]" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder='Search datasets — "tailor sewing" "mechanic EV" "Yoruba cooking"'
-                className="min-w-0 flex-1 bg-transparent text-[13px] outline-none"
-              />
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="relative rounded-full border border-[#D4CBB8] bg-white p-2.5"
-            aria-label="Open cart"
-          >
-            <ShoppingCart size={18} />
-            {cart.length > 0 ? (
-              <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-[#FF8A00] text-[10px] font-bold text-white">
-                {cart.length}
-              </span>
-            ) : null}
-          </button>
-          <a
-            href="#pros"
-            className="hidden rounded-full bg-[#FFC300] px-3 py-2.5 text-[12px] font-extrabold text-[#0A1931] sm:inline-flex"
-          >
-            List Your Video
-          </a>
-          <a
-            href="#datasets"
-            className="hidden rounded-full bg-[#0A1931] px-3 py-2.5 text-[12px] font-extrabold text-white sm:inline-flex"
-          >
-            Buy Dataset
-          </a>
+      <div className="b2b-store bg-[#FFFDF7] text-[#0A1931] selection:bg-[#FFC300]/35">
+      <section className="mx-auto max-w-[1280px] px-4 pt-10">
+        <div className="mb-4 flex max-w-[720px] items-center gap-2 rounded-full border border-[#D4CBB8] bg-[#F0E9DB] px-4 py-2.5">
+          <Search size={17} className="shrink-0 text-[#5B6470]" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder='Search datasets — "tailor sewing" "mechanic EV" "Yoruba cooking"'
+            className="min-w-0 flex-1 bg-transparent text-[13px] outline-none"
+          />
         </div>
-      </div>
-
-      <section className="relative overflow-hidden">
-        <div className="b2b-gradient pointer-events-none absolute inset-0 opacity-[0.12]" />
-        <div className="relative mx-auto grid max-w-[1280px] items-center gap-8 px-4 py-10 sm:py-14 lg:grid-cols-[1.25fr_.75fr]">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4CBB8] bg-[#FFFDF7] px-3 py-1.5 text-[11px] font-bold font-mono2 shadow-sm">
-              <span className="b2b-live-dot h-2 w-2 rounded-full bg-[#00E5C0]" /> B2B DATASET STORE · VERIFIED
-              WORK VIDEO
-            </div>
-            <h1 className="font-display mt-4 text-[42px] font-black leading-[0.95] tracking-tight text-[#0A1931] sm:text-[62px]">
-              Buy Verified
-              <br />
-              <span className="b2b-text">African + UK Work Video</span>
-              <br />
-              For Physical AI
-            </h1>
-            <p className="mt-4 max-w-[620px] text-[16px] leading-relaxed text-[#5B6470] sm:text-[18px]">
-              1,000+ hrs of quality-checked, labelled, consent-cleared video from real tailors, mechanics,
-              chefs, builders. Hands in view. Tools in action. Real work, not chores.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href="#datasets"
-                className="rounded-full bg-[#0A1931] px-5 py-3.5 text-[14px] font-bold text-white"
-              >
-                Browse Datasets →
-              </a>
-              <a href="#pros" className="b2b-gradient rounded-full px-5 py-3.5 text-[14px] font-bold text-[#0A1931]">
-                Become a Supplier — List Your Video
-              </a>
-              <Link
-                to="/video-to-cash"
-                className="rounded-full border-2 border-[#0A1931] bg-[#FFF8E1] px-5 py-3.5 text-[14px] font-extrabold"
-              >
-                Video → Cash guide
-              </Link>
-            </div>
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[12px] font-semibold text-[#0A1931]">
-              <span className="flex gap-1.5">
-                <ShieldCheck size={15} className="text-[#00A66C]" />
-                Consent-cleared
-              </span>
-              <span>Face-blur option</span>
-              <span>GDPR</span>
-              <span>NDPR</span>
-            </div>
-            <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[
-                ['12,480 hrs', 'available'],
-                ['1,240', 'pros'],
-                ['94%', 'avg Quality Score'],
-                ['38', 'labs buying'],
-              ].map(([v, l]) => (
-                <div
-                  key={l}
-                  className="rounded-2xl border border-[#D4CBB8] bg-[#F0E9DB] p-3 shadow-[0_12px_32px_rgba(10,25,49,0.08)]"
-                >
-                  <div className="font-display text-[20px] font-black">{v}</div>
-                  <div className="text-[11px] text-[#5B6470]">{l}</div>
-                </div>
-              ))}
-            </div>
-            {backendNote ? (
-              <p className="mt-4 text-[12px] font-medium text-[#5B6470]">{backendNote}</p>
-            ) : null}
-          </div>
-          <div className="rounded-[24px] border border-[#D4CBB8] bg-[#FFFDF7] p-4 shadow-[0_18px_45px_rgba(10,25,49,0.08)]">
-            <div
-              className="rounded-2xl p-5 text-white"
-              style={{ background: 'linear-gradient(135deg,#0A1931,#1A7CFF)' }}
-            >
-              <div className="font-mono2 text-[11px] text-[#8FFF4A]">FEATURED · LIVE CAPTURE</div>
-              <div className="my-3 text-[56px] leading-none">{catalog[0]?.emoji || '🧵'}</div>
-              <h3 className="font-display text-[20px] font-bold leading-tight">
-                Tailor Sewing — Aso-Ebi + Agbada
-              </h3>
-              <p className="mt-2 text-[13px] text-white/70">Lagos + Oldham · 500 hrs · Quality 96%</p>
-              <div className="mt-4 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPreview(catalog[0])}
-                  className="flex items-center gap-1 rounded-full bg-white px-4 py-2.5 text-[12px] font-bold text-[#0A1931]"
-                >
-                  <Play size={14} /> Preview 30 sec
-                </button>
-                <button
-                  type="button"
-                  onClick={() => addToCart('d1')}
-                  className="b2b-gradient rounded-full px-4 py-2.5 text-[12px] font-bold text-[#0A1931]"
-                >
-                  Add to Cart
-                </button>
-              </div>
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11px] font-semibold">
-              <div className="rounded-xl bg-[#F0E9DB] py-2">
-                Hands-only
-                <br />
-                <b>82%</b>
-              </div>
-              <div className="rounded-xl bg-[#EFFAF6] py-2">
-                Face-blurred
-                <br />
-                <b>18%</b>
-              </div>
-              <div className="rounded-xl bg-[#FFF8E1] py-2">
-                TrustScore
-                <br />
-                <b>★ 4.9</b>
-              </div>
-            </div>
-            <p className="mt-3 text-center text-[11px] text-[#5B6470]">
-              Bought by teams at Figure AI · Dyna · Troveo
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1280px] px-4">
+        {backendNote ? <p className="mb-3 text-[12px] font-medium text-[#5B6470]">{backendNote}</p> : null}
         <div className="rounded-[24px] border border-[#D4CBB8] bg-[#F0E9DB] p-4 shadow-[0_12px_32px_rgba(10,25,49,0.08)]">
           <div className="flex items-center gap-2 text-[13px] font-bold">
             <SlidersHorizontal size={16} /> Filter the marketplace{' '}
@@ -676,7 +525,7 @@ export default function B2BDatasetStorePage() {
                     Buy Dataset
                   </button>
                   <a
-                    href="#pros"
+                    href="/dataset-store/contributors"
                     className="b2b-gradient rounded-full py-2.5 text-center text-[12px] font-bold text-[#0A1931]"
                   >
                     List Similar
@@ -1179,7 +1028,7 @@ export default function B2BDatasetStorePage() {
               <a href="#labs" className="block">
                 For Labs
               </a>
-              <a href="#pros" className="block">
+              <a href="/dataset-store/contributors" className="block">
                 For Pros
               </a>
             </div>
@@ -1192,6 +1041,7 @@ export default function B2BDatasetStorePage() {
           </div>
         </div>
       </footer>
+      </div>
 
       {cartOpen ? (
         <div className="fixed inset-0 z-50">

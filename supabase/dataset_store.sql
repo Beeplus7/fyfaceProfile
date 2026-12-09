@@ -254,3 +254,32 @@ comment on table public.dataset_catalog is 'Curated B2B work-video packs for Phy
 comment on table public.dataset_listings is 'Pro-submitted supplier listings for the Dataset Store';
 comment on table public.dataset_orders is 'Lab licence checkout orders';
 comment on table public.dataset_payout_requests is 'Pro dataset-wallet withdrawal requests';
+
+-- ── Enterprise enquiries (buyers licensing centre) ──────────────────
+create table if not exists public.dataset_enquiries (
+  id uuid primary key default gen_random_uuid(),
+  enquiry_code text not null unique,
+  status text not null default 'new_enquiry'
+    check (status in (
+      'new_enquiry','under_review','matching_datasets','technical_assessment',
+      'quote_prepared','legal_review','order_confirmed','delivered','licence_active'
+    )),
+  organisation_name text,
+  contact_email text,
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists dataset_enquiries_status_idx on public.dataset_enquiries (status);
+alter table public.dataset_enquiries enable row level security;
+
+drop policy if exists "dataset_enquiries_insert" on public.dataset_enquiries;
+create policy "dataset_enquiries_insert" on public.dataset_enquiries
+  for insert with check (true);
+
+drop policy if exists "dataset_enquiries_own_read" on public.dataset_enquiries;
+create policy "dataset_enquiries_own_read" on public.dataset_enquiries
+  for select using (true);
+
+comment on table public.dataset_enquiries is 'Enterprise dataset access enquiries — nine-stage licensing pipeline';

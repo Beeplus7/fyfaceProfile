@@ -27,7 +27,10 @@ const coreOS: PageCard[] = [
   { path: '/pricing', label: 'Public Pricing', artifact: 'artifact 9', keyword: 'Free join · 3 pays · MCL', status: 'Built' },
   { path: '/revenue-model', label: 'Revenue Model 100→1k', artifact: 'artifact 9b', keyword: 'Dataset revenue · 3 months', status: 'Built' },
   { path: '/go-live-expenditure', label: 'Go Live Expenditure', artifact: 'artifact 9c', keyword: 'UK + NG · 10k users', status: 'Built' },
-  { path: '/dataset-store', label: 'B2B Dataset Store', artifact: 'artifact 10', keyword: 'Physical AI marketplace', status: 'Built' },
+  { path: '/dataset-store', label: 'Physical AI Data Exchange', artifact: 'artifact 10', keyword: 'Physical AI marketplace', status: 'Built' },
+  { path: '/dataset-store/buyers', label: 'For Buyers · Licensing Centre', artifact: 'artifact 10b', keyword: 'Enterprise dataset enquiry', status: 'Built' },
+  { path: '/dataset-store/contributors', label: 'For Contributors · Supply', artifact: 'artifact 10c', keyword: 'Become a Physical AI contributor', status: 'Built' },
+  { path: '/dataset-store/portal', label: 'Exchange Portal · 3 doors', artifact: 'artifact 10d', keyword: 'Demand Supply Control portal', status: 'Built' },
   { path: '/trust', label: 'No.8 Trust Ledger', artifact: 'artifact 10', keyword: 'TrustScore 4.9 verified reviews', status: 'Built' },
 ];
 
@@ -101,7 +104,7 @@ export default function SitemapPage() {
               { label: 'Pricing', href: '/pricing' },
               { label: 'Revenue Model', href: '/revenue-model' },
               { label: 'Go Live Expenditure', href: '/go-live-expenditure' },
-              { label: 'B2B Dataset Store', href: '/dataset-store' },
+              { label: 'Physical AI Data Exchange', href: '/dataset-store' },
               { label: 'Trust', href: '/trust' },
             ].map(l => (
               <a key={l.label} href={l.href} className="px-3.5 py-1.5 rounded-full text-[13px] font-medium text-[#5B6470] hover:text-[#0A1931] hover:bg-[#F0E9DB] transition">
