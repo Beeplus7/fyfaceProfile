@@ -101,6 +101,9 @@ export default function PortalOnboardingPage() {
   if (side === 'supply') {
     return <Navigate to="/dataset-store/contributors/onboarding" replace />;
   }
+  if (side === 'demand') {
+    return <Navigate to="/dataset-store/buyers/onboarding" replace />;
+  }
   if (!session) {
     return <Navigate to={`/dataset-store/portal/signup?side=${side}`} replace />;
   }

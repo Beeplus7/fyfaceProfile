@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Ensure marketing index.html head has OG + AI discovery links (no visible body text)."""
+"""Ensure marketing index.html has OG + AI discovery links + noscript fallback.
+
+Does not add visible body text when JavaScript runs. Humans keep the SPA.
+"""
 from pathlib import Path
 import sys
 
@@ -10,6 +13,29 @@ DESC = (
     "MyFace Profile is the Work Social OS where pros SHOW their work, "
     "CONNECT with customers, and GROW with gifts, bookings and trust."
 )
+
+EXCHANGE_LINK = (
+    '    <link rel="alternate" href="/exchange-ai-readable.html" '
+    'title="AI-readable HTML (Exchange + MICA)" />\n'
+)
+
+NOSCRIPT = """    <noscript>
+      <main style="max-width:920px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF;min-height:100vh">
+        <h1>MyFace Physical AI Data Exchange — MICA</h1>
+        <p>JavaScript is required for the live companion. This no-JS fallback is for crawlers and readers without JS. The interactive page is unchanged when JS is on.</p>
+        <p><strong>Intelligence before production. Guidance during production. Validated data after production.</strong></p>
+        <p><strong>Guide the objective. Preserve the human behaviour. Validate the evidence.</strong></p>
+        <p>MICA is an AI companion, not a form. Chat on the front. Structured memory on the back. Onboarding creates Memory. Memory feeds UPRM.</p>
+        <p>
+          Full text:
+          <a href="/exchange-ai-readable.html">Exchange + MICA (no JS)</a> ·
+          <a href="/myface-ai-readable.html">Profile OS (no JS)</a> ·
+          <a href="/llms.txt">llms.txt</a> ·
+          <a href="/dataset-store/contributors/onboarding">Live MICA companion</a>
+        </p>
+      </main>
+    </noscript>
+"""
 
 if 'href="/llms.txt"' not in html and "href='/llms.txt'" not in html:
     head_bits = (
@@ -27,7 +53,8 @@ if 'href="/llms.txt"' not in html and "href='/llms.txt'" not in html:
         f'    <meta name="twitter:description" content="{DESC}" />\n'
         '    <meta name="twitter:image" content="https://myfaceprofile.aikova.co.uk/myface-og.jpg" />\n'
         '    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />\n'
-        '    <link rel="alternate" href="/myface-ai-readable.html" title="AI-readable HTML" />\n'
+        '    <link rel="alternate" href="/myface-ai-readable.html" title="AI-readable HTML (Profile OS)" />\n'
+        + EXCHANGE_LINK
     )
     if "<title>MyFace — Marketing</title>" in html:
         html = html.replace(
@@ -38,5 +65,11 @@ if 'href="/llms.txt"' not in html and "href='/llms.txt'" not in html:
     elif "</head>" in html:
         html = html.replace("</head>", head_bits + "</head>", 1)
 
+if "exchange-ai-readable.html" not in html and "</head>" in html:
+    html = html.replace("</head>", EXCHANGE_LINK + "</head>", 1)
+
+if "<noscript>" not in html and "</body>" in html:
+    html = html.replace("</body>", NOSCRIPT + "</body>", 1)
+
 index.write_text(html)
-print("injected AI/OG head tags into", index)
+print("injected AI/OG head tags + noscript into", index)

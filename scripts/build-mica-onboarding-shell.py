@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Build the HTML served at /dataset-store/contributors/onboarding.
+
+Puts the full MICA text inside #root so Meta / crawlers that do not run JS
+still see the page. The live SPA scripts stay in the document, so people
+get the same companion — React replaces #root on boot.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+INDEX = Path(sys.argv[1] if len(sys.argv) > 1 else "/var/www/myfaceprofile/index.html")
+TWIN = Path(sys.argv[2] if len(sys.argv) > 2 else "/var/www/myfaceprofile/exchange-ai-readable.html")
+OUT = Path(sys.argv[3] if len(sys.argv) > 3 else "/var/www/myfaceprofile/mica-onboarding-shell.html")
+
+URL = "https://myfaceprofile.aikova.co.uk/dataset-store/contributors/onboarding"
+TITLE = "MICA — MyFace Intelligent Capture Assistant"
+DESC = (
+    "MICA is the MyFace AI companion for contributor onboarding — chat on the front, "
+    "structured memory on the back. Intelligence before production. Guidance during "
+    "production. Validated data after production. Guide the objective. Preserve the "
+    "human behaviour. Validate the evidence."
+)
+
+index = INDEX.read_text()
+twin = TWIN.read_text()
+
+main = re.search(r"<main\b[^>]*>.*?</main>", twin, flags=re.I | re.S)
+if not main:
+    raise SystemExit("exchange-ai-readable.html has no <main> block")
+main_html = main.group(0)
+
+style = re.search(r"<style>(.*?)</style>", twin, flags=re.I | re.S)
+ld = re.search(
+    r'<script type="application/ld\+json">\s*\{.*?\}\s*</script>',
+    twin,
+    flags=re.I | re.S,
+)
+
+root = (
+    '<div id="root">'
+    '<div class="mica-crawler-source" data-ai-readable="mica" data-url="' + URL + '">'
+    + main_html
+    + "</div></div>"
+)
+
+html = index
+if '<div id="root"></div>' in html:
+    html = html.replace('<div id="root"></div>', root, 1)
+else:
+    html, n = re.subn(
+        r'<div id="root"[^>]*>.*?</div>',
+        root,
+        html,
+        count=1,
+        flags=re.I | re.S,
+    )
+    if n != 1:
+        raise SystemExit("could not find #root in index.html")
+
+html = re.sub(r"<title>[^<]*</title>", f"<title>{TITLE}</title>", html, count=1, flags=re.I)
+
+def replace_meta(doc: str, attr: str, value: str) -> str:
+    pattern = rf'(<meta[^>]+{attr}="[^"]*"[^>]*content=")[^"]*(")'
+    doc, n = re.subn(pattern, rf"\1{value}\2", doc, flags=re.I)
+    if n:
+        return doc
+    pattern = rf'(<meta[^>]+content=")[^"]*("[^>]+{attr}="[^"]*")'
+    doc, n = re.subn(pattern, rf"\1{value}\2", doc, flags=re.I)
+    return doc
+
+html = replace_meta(html, "name=\"description\"", DESC)
+html = replace_meta(html, "property=\"og:title\"", "MICA — AI companion, not a form")
+html = replace_meta(html, "property=\"og:description\"", DESC)
+html = replace_meta(html, "property=\"og:url\"", URL)
+html = replace_meta(html, "name=\"twitter:title\"", TITLE)
+html = replace_meta(html, "name=\"twitter:description\"", DESC)
+
+html = re.sub(
+    r'(<link[^>]+rel="canonical"[^>]+href=")[^"]*(")',
+    rf"\1{URL}\2",
+    html,
+    count=1,
+    flags=re.I,
+)
+
+head_extra = [
+    '<script>document.documentElement.classList.add("mica-js");</script>',
+    # JS on: clip the crawler dump so the companion is the only visible UI.
+    # JS off (Meta): class never applies, full text stays in the document.
+    "<style>html.mica-js .mica-crawler-source{position:absolute;width:1px;height:1px;"
+    "padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>",
+]
+if style:
+    head_extra.append("<style>" + style.group(1) + "</style>")
+if ld:
+    head_extra.append(ld.group(0))
+head_extra.append(f'<link rel="canonical" href="{URL}" />')
+if "</head>" in html:
+    html = html.replace("</head>", "\n".join(head_extra) + "\n</head>", 1)
+
+OUT.write_text(html)
+print("wrote", OUT, "bytes", OUT.stat().st_size)

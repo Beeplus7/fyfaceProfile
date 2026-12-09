@@ -22,15 +22,26 @@ cd "$ROOT"
 echo "==> Uploading AI-readable static files"
 "${SCP[@]}" \
   "$PUB/myface-ai-readable.html" \
+  "$PUB/exchange-ai-readable.html" \
   "$PUB/llms.txt" \
   "$PUB/robots.txt" \
   "$PUB/sitemap.xml" \
   "$PUB/myface-og.jpg" \
   "${USER}@${HOST}:${REMOTE}/"
 
-echo "==> Patching live index.html head tags"
-"${SCP[@]}" "$ROOT/scripts/inject-ai-readable-index.py" "${USER}@${HOST}:/tmp/inject-myface-ai.py"
-"${SSH[@]}" "${USER}@${HOST}" "python3 /tmp/inject-myface-ai.py '${REMOTE}/index.html'"
+echo "==> Patching live index.html head tags + MICA onboarding shell"
+"${SCP[@]}" \
+  "$ROOT/scripts/inject-ai-readable-index.py" \
+  "$ROOT/scripts/build-mica-onboarding-shell.py" \
+  "${USER}@${HOST}:/tmp/"
+"${SSH[@]}" "${USER}@${HOST}" bash -s <<EOF
+set -euo pipefail
+python3 /tmp/inject-ai-readable-index.py '${REMOTE}/index.html'
+python3 /tmp/build-mica-onboarding-shell.py \\
+  '${REMOTE}/index.html' \\
+  '${REMOTE}/exchange-ai-readable.html' \\
+  '${REMOTE}/mica-onboarding-shell.html'
+EOF
 
 echo "==> Installing nginx bot → AI-readable routes"
 "${SCP[@]}" "$ROOT/deploy/nginx-myfaceprofile.conf" "${USER}@${HOST}:/etc/nginx/sites-available/myfaceprofile"
@@ -41,4 +52,4 @@ nginx -t
 systemctl reload nginx
 EOF
 
-echo "==> Deployed MyFace AI-readable surfaces + nginx Meta bot routing."
+echo "==> Deployed MyFace + Exchange/MICA AI-readable surfaces + nginx Meta bot routing."

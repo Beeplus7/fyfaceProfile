@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import PortalChrome from '../portal/PortalChrome';
 import { loadMe } from '../../../lib/mica/store';
-import { scoreReadiness } from '../../../lib/mica/readiness';
-import { LEVEL_LABEL } from '../../../lib/mica/types';
+import { buildTodos, scoreReadiness } from '../../../lib/mica/readiness';
+import { emptyMemory, LEVEL_LABEL } from '../../../lib/mica/types';
+import { buildExampleBrief, matchTasks } from '../../../lib/mica/matching';
+import { BuyerBriefCard, TaskUnlockLoop } from './MicaBuyerBridge';
 
 const MONTHS = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const BARS = [12, 18, 22, 28, 24, 31];
@@ -11,6 +13,10 @@ export default function MicaUprmPage() {
   const mem = loadMe();
   const r = mem ? scoreReadiness(mem) : null;
   const name = mem?.identity.displayName || mem?.identity.firstName || 'Contributor';
+  const view = mem || emptyMemory();
+  const todos = mem ? buildTodos(mem) : [];
+  const tasks = matchTasks(view);
+  const brief = buildExampleBrief(view);
 
   return (
     <PortalChrome>
@@ -70,18 +76,36 @@ export default function MicaUprmPage() {
           <article className="rounded-[24px] border border-white/10 bg-[#111]/90 p-5">
             <p className="font-mono2 text-[10px] text-[#8FFF4A]">INTELLIGENT TO-DO · GAP DETECTION</p>
             <ul className="mt-3 space-y-2">
-              {(mem?.todos.length ? mem.todos : [{ id: 'ok', title: 'No blocking gaps on this draft', reason: 'Keep recording eligible hours only', priority: 'later' as const, system: 'UPRM' }]).map(
-                (t) => (
-                  <li key={t.id} className="rounded-2xl border border-white/10 px-3 py-3">
-                    <p className="text-[13px] font-bold">{t.title}</p>
-                    <p className="text-[12px] text-white/45">
-                      {t.reason} · {t.system} · {t.priority}
-                    </p>
-                  </li>
-                ),
-              )}
+              {(todos.length
+                ? todos
+                : [
+                    {
+                      id: 'ok',
+                      title: 'No blocking gaps on this draft',
+                      reason: 'Keep recording eligible hours only',
+                      priority: 'later' as const,
+                      system: 'UPRM',
+                      unlocks: 'Matched example tasks stay unlocked while these filters remain live',
+                    },
+                  ]
+              ).map((t) => (
+                <li key={t.id} className="rounded-2xl border border-white/10 px-3 py-3">
+                  <p className="text-[13px] font-bold">{t.title}</p>
+                  <p className="text-[12px] text-white/45">
+                    {t.reason} · {t.system} · {t.priority}
+                  </p>
+                  {t.unlocks ? (
+                    <p className="mt-1 text-[12px] font-semibold text-[#FFE500]">{t.unlocks}</p>
+                  ) : null}
+                </li>
+              ))}
             </ul>
           </article>
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <TaskUnlockLoop matches={tasks} />
+          {brief ? <BuyerBriefCard brief={brief} /> : null}
         </div>
 
         <article className="mt-4 rounded-[24px] border border-white/10 bg-[#111]/90 p-5">

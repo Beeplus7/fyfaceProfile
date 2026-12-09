@@ -170,6 +170,8 @@ export type TodoItem = {
   system: string;
   deadline?: string;
   done?: boolean;
+  /** Which example buyer task this gap unlocks — not only which step it completes. */
+  unlocks?: string;
 };
 
 export type ContributorMemory = {
@@ -190,6 +192,8 @@ export type ContributorMemory = {
   payment: PaymentMemory;
   conversation: ChatMessage[];
   todos: TodoItem[];
+  /** Regenerated from the five memories on every save — buyer-filter profile, not a sixth memory. */
+  buyerTags: { id: string; group: string; label: string; filter: string }[];
   draft: boolean;
 };
 
@@ -277,6 +281,7 @@ export function emptyMemory(partial?: Partial<ContributorMemory>): ContributorMe
     payment: { status: 'not_started' },
     conversation: [],
     todos: [],
+    buyerTags: [],
     draft: true,
     ...partial,
   };

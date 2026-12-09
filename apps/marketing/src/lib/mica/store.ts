@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from '../supabase';
 import { emptyMemory, type ContributorMemory } from './types';
 import { DEMO } from './demo';
 import { buildTodos, classify, scoreReadiness } from './readiness';
+import { buildBuyerTags } from './matching';
 import { markOnboardingDone } from '../../pages/dataset-store/portal/session';
 
 const KEY = 'px_mica_me';
@@ -9,8 +10,9 @@ const ROSTER = 'px_mica_roster';
 
 function refresh(m: ContributorMemory): ContributorMemory {
   const n = { ...m, updatedAt: new Date().toISOString() };
-  n.todos = buildTodos(n);
   n.level = Math.max(n.level, classify(n)) as ContributorMemory['level'];
+  n.buyerTags = buildBuyerTags(n);
+  n.todos = buildTodos(n);
   const r = scoreReadiness(n);
   if (n.phase >= 10) n.draft = false;
   if (r.total >= 80 && n.identity.kycStatus === 'passed') n.draft = n.phase < 8;

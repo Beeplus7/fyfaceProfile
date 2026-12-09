@@ -1,5 +1,6 @@
 import type { ContributorMemory, ContributorLevel, TodoItem } from './types';
 import { LEVEL_LABEL } from './types';
+import { withUnlocks } from './matching';
 
 export type Readiness = {
   identity: number;
@@ -133,7 +134,7 @@ export function buildTodos(m: ContributorMemory): TodoItem[] {
       system: 'QualityOS',
     });
   }
-  return items;
+  return withUnlocks(items);
 }
 
 export function levelLine(m: ContributorMemory) {

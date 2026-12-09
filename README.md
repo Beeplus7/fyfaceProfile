@@ -55,8 +55,10 @@ so they must receive static HTML. Ship / reload with:
 bash scripts/deploy-ai-readable.sh
 ```
 
-That uploads `llms.txt`, `robots.txt`, `myface-ai-readable.html`, OG image, and installs
-nginx bot routing so Meta/Facebook UAs get the no-JS mirror at `/`.
+That uploads `llms.txt`, `robots.txt`, `myface-ai-readable.html`, `exchange-ai-readable.html`,
+OG image, and installs nginx bot routing so Meta/Facebook UAs get the Profile no-JS
+mirror at `/` and the Exchange/MICA no-JS twin on `/dataset-store*` and `/portal`.
+Humans still receive the JavaScript companion unchanged.
 
 ## Sprint map
 

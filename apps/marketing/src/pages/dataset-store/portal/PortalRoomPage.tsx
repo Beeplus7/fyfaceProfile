@@ -46,12 +46,26 @@ export default function PortalRoomPage({ side }: { side: PortalSide }) {
             ← All doors
           </Link>
           {side === 'demand' ? (
-            <Link
-              to="/dataset-store/buyers"
-              className="rounded-full bg-[#FFE500] px-4 py-2.5 text-[13px] font-extrabold text-black"
-            >
-              Explore datasets
-            </Link>
+            <>
+              <Link
+                to="/dataset-store/buyers/onboarding"
+                className="rounded-full bg-[#FF8A00] px-4 py-2.5 text-[13px] font-extrabold text-black"
+              >
+                Open MICA-B →
+              </Link>
+              <Link
+                to="/dataset-store/buyers/uprm"
+                className="rounded-full bg-[#FFE500] px-4 py-2.5 text-[13px] font-extrabold text-black"
+              >
+                Buyer UPRM
+              </Link>
+              <Link
+                to="/dataset-store/buyers"
+                className="rounded-full border border-white/15 px-4 py-2.5 text-[13px] font-semibold"
+              >
+                Explore datasets
+              </Link>
+            </>
           ) : null}
           {side === 'supply' ? (
             <>
@@ -86,7 +100,13 @@ export default function PortalRoomPage({ side }: { side: PortalSide }) {
               <h2 className="mt-2 text-[17px] font-extrabold">{job}</h2>
               <p className="mt-2 text-[13px] text-white/50">
                 Shell ready. Full desk wiring comes after the next brief
-                {side === 'supply' ? ' (contributor onboarding / UPRM).' : side === 'control' ? ' (factory OS depth).' : '.'}
+                {side === 'supply'
+                  ? ' (contributor onboarding / UPRM).'
+                  : side === 'demand'
+                    ? ' (buyer onboarding / UPRM).'
+                    : side === 'control'
+                      ? ' (factory OS depth).'
+                      : '.'}
               </p>
             </article>
           ))}

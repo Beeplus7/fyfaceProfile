@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const HEADLINES = [
   {
@@ -209,6 +210,12 @@ export default function BuyersHero() {
             <a href="#catalogue" className="rounded-full bg-[#FFE500] px-5 py-3 text-[14px] font-extrabold text-black">
               Browse datasets
             </a>
+            <Link
+              to="/dataset-store/buyers/onboarding"
+              className="rounded-full bg-[#FF8A00] px-5 py-3 text-[14px] font-extrabold text-black"
+            >
+              Open MICA-B →
+            </Link>
             <a href="#enquiry" className="rounded-full bg-white px-5 py-3 text-[14px] font-extrabold text-black">
               Request access →
             </a>

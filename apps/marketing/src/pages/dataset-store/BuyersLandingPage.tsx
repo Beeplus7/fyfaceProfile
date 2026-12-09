@@ -411,6 +411,7 @@ export default function BuyersLandingPage() {
             <Link to="/dataset-store/contributors">For Contributors</Link>
             <a href="#how">How it works</a>
             <a href="#catalogue">Marketplace</a>
+            <Link to="/dataset-store/buyers/onboarding">MICA-B</Link>
             <a href="#enquiry">Enterprise</a>
             <Link to="/legal/privacy">Privacy</Link>
           </div>

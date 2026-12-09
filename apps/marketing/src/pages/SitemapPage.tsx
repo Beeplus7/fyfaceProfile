@@ -29,6 +29,8 @@ const coreOS: PageCard[] = [
   { path: '/go-live-expenditure', label: 'Go Live Expenditure', artifact: 'artifact 9c', keyword: 'UK + NG · 10k users', status: 'Built' },
   { path: '/dataset-store', label: 'Physical AI Data Exchange', artifact: 'artifact 10', keyword: 'Physical AI marketplace', status: 'Built' },
   { path: '/dataset-store/buyers', label: 'For Buyers · Licensing Centre', artifact: 'artifact 10b', keyword: 'Enterprise dataset enquiry', status: 'Built' },
+  { path: '/dataset-store/buyers/onboarding', label: 'MICA-B · Buyer Gateway', artifact: 'artifact 10e', keyword: 'Buyer companion onboarding', status: 'Built' },
+  { path: '/dataset-store/buyers/uprm', label: 'Buyer UPRM', artifact: 'artifact 10f', keyword: 'Buyer memory dashboard', status: 'Built' },
   { path: '/dataset-store/contributors', label: 'For Contributors · Supply', artifact: 'artifact 10c', keyword: 'Become a Physical AI contributor', status: 'Built' },
   { path: '/dataset-store/portal', label: 'Exchange Portal · 3 doors', artifact: 'artifact 10d', keyword: 'Demand Supply Control portal', status: 'Built' },
   { path: '/trust', label: 'No.8 Trust Ledger', artifact: 'artifact 10', keyword: 'TrustScore 4.9 verified reviews', status: 'Built' },

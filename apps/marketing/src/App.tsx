@@ -32,6 +32,10 @@ import MicaOnboardingPage from './pages/dataset-store/mica/MicaOnboardingPage';
 import MicaPassportPage from './pages/dataset-store/mica/MicaPassportPage';
 import MicaUprmPage from './pages/dataset-store/mica/MicaUprmPage';
 import MicaAdminPage from './pages/dataset-store/mica/MicaAdminPage';
+import MicaBOnboardingPage from './pages/dataset-store/mica-b/MicaBOnboardingPage';
+import MicaBPassportPage from './pages/dataset-store/mica-b/MicaBPassportPage';
+import MicaBUprmPage from './pages/dataset-store/mica-b/MicaBUprmPage';
+import MicaBAdminPage from './pages/dataset-store/mica-b/MicaBAdminPage';
 import GoLiveExpenditurePage from './pages/GoLiveExpenditurePage';
 import RevenueModelPage from './pages/RevenueModelPage';
 import SitemapPage from './pages/SitemapPage';
@@ -101,10 +105,17 @@ export default function App() {
           <Route path="dataset-store/contributors/onboarding" element={<MicaOnboardingPage />} />
           <Route path="dataset-store/contributors/passport" element={<MicaPassportPage />} />
           <Route path="dataset-store/contributors/uprm" element={<MicaUprmPage />} />
+          <Route path="dataset-store/buyers/onboarding" element={<MicaBOnboardingPage />} />
+          <Route path="dataset-store/buyers/passport" element={<MicaBPassportPage />} />
+          <Route path="dataset-store/buyers/uprm" element={<MicaBUprmPage />} />
           <Route path="dataset-store/mica" element={<Navigate to="/dataset-store/contributors/onboarding" replace />} />
           <Route path="dataset-store/mica/admin" element={<MicaAdminPage />} />
           <Route path="dataset-store/mica/passport" element={<Navigate to="/dataset-store/contributors/passport" replace />} />
           <Route path="dataset-store/mica/uprm" element={<Navigate to="/dataset-store/contributors/uprm" replace />} />
+          <Route path="dataset-store/mica-b" element={<Navigate to="/dataset-store/buyers/onboarding" replace />} />
+          <Route path="dataset-store/mica-b/admin" element={<MicaBAdminPage />} />
+          <Route path="dataset-store/mica-b/passport" element={<Navigate to="/dataset-store/buyers/passport" replace />} />
+          <Route path="dataset-store/mica-b/uprm" element={<Navigate to="/dataset-store/buyers/uprm" replace />} />
           <Route path="portal" element={<Navigate to="/dataset-store/portal" replace />} />
           <Route path="b2b-dataset-store" element={<Navigate to="/dataset-store" replace />} />
 

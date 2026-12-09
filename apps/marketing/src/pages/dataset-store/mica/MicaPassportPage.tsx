@@ -3,6 +3,8 @@ import PortalChrome from '../portal/PortalChrome';
 import { loadMe } from '../../../lib/mica/store';
 import { LEVEL_LABEL } from '../../../lib/mica/types';
 import { scoreReadiness } from '../../../lib/mica/readiness';
+import { buildBuyerTags } from '../../../lib/mica/matching';
+import { BuyerTagCloud } from './MicaBuyerBridge';
 
 export default function MicaPassportPage() {
   const mem = loadMe();
@@ -55,6 +57,10 @@ export default function MicaPassportPage() {
           <p className="mt-4 text-[12px] text-white/40">
             Readiness {r?.total ?? 0}% · {r?.status}. Shareable as a credential, not as a public inbox.
           </p>
+          <div className="mt-5 border-t border-white/10 pt-4">
+            <p className="font-mono2 text-[10px] text-[#FFE500]">BUYER-FILTER TAGS · FROM 5 MEMORIES</p>
+            <BuyerTagCloud tags={mem ? buildBuyerTags(mem) : []} />
+          </div>
         </article>
 
         <div className="mt-6 flex flex-wrap gap-2">
