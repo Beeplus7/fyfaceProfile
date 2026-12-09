@@ -2,6 +2,32 @@ import { useEffect, useState } from 'react';
 
 const HEADLINES = [
   {
+    kicker: 'Before · during · after',
+    l1: 'Intelligence before production.',
+    l2: 'Guidance during production.',
+    l3: 'Validated data after production.',
+    accent: 'px-accent-lime',
+    pill: '#8FFF4A',
+    ink: '#050505',
+    window: 'Intelligence · before anyone films',
+    label: 'Guide the objective. Then capture.',
+    badge: 'Production model',
+    caption: 'Guide the objective · Preserve the human behaviour · Validate the evidence',
+  },
+  {
+    kicker: 'Guide · preserve · validate',
+    l1: 'Guide the objective.',
+    l2: 'Preserve the human behaviour.',
+    l3: 'Validate the evidence.',
+    accent: 'px-accent-gold',
+    pill: '#FFE500',
+    ink: '#050505',
+    window: 'Validated data · after the hour',
+    label: 'Evidence that passed the gate — not a performance',
+    badge: 'Human evidence',
+    caption: 'Intelligence before production · Guidance during production · Validated data after production',
+  },
+  {
     kicker: 'Quality & intelligence',
     l1: 'Quality-rich',
     l2: 'first-person video',
@@ -11,6 +37,8 @@ const HEADLINES = [
     ink: '#050505',
     window: 'Quality lock · 96% gate',
     label: '[00:03] spoon stirs tomato base, steam rises',
+    badge: 'Verified workflow',
+    caption: 'Intelligence before production · Guidance during production · Validated data after production',
   },
   {
     kicker: 'Real-world activity',
@@ -22,6 +50,8 @@ const HEADLINES = [
     ink: '#050505',
     window: 'Activity sequence · kitchen',
     label: '[00:06] hand turns the pan, sauce folds',
+    badge: 'Verified workflow',
+    caption: 'Guide the objective · Preserve the human behaviour · Validate the evidence',
   },
   {
     kicker: 'AI training data',
@@ -33,6 +63,8 @@ const HEADLINES = [
     ink: '#050505',
     window: 'Trainer pack · POV + labels',
     label: '[00:08] seasoning added, timestamp logged',
+    badge: 'Verified workflow',
+    caption: 'Intelligence before production · Guidance during production · Validated data after production',
   },
   {
     kicker: 'Professional skills',
@@ -44,6 +76,8 @@ const HEADLINES = [
     ink: '#050505',
     window: 'Fine-motor · hands in view',
     label: '[00:04] wooden spoon, knuckles, tool grip',
+    badge: 'Verified workflow',
+    caption: 'Guide the objective · Preserve the human behaviour · Validate the evidence',
   },
   {
     kicker: 'Robotics & Physical AI',
@@ -55,6 +89,8 @@ const HEADLINES = [
     ink: '#ffffff',
     window: 'Robotics-ready · first person',
     label: '[00:09] task boundary, JSON metadata ready',
+    badge: 'Verified workflow',
+    caption: 'Intelligence before production · Guidance during production · Validated data after production',
   },
 ] as const;
 
@@ -181,9 +217,9 @@ export default function BuyersHero() {
             </a>
           </div>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[12px] font-semibold text-white/55">
-            <span>First-person capture</span>
-            <span>Structured task metadata</span>
-            <span>Licensing-led access</span>
+            <span>Intelligence before production</span>
+            <span>Guidance during production</span>
+            <span>Validated data after production</span>
           </div>
         </div>
 
@@ -196,7 +232,7 @@ export default function BuyersHero() {
                 className="px-slide rounded-full px-2 py-1"
                 style={{ background: current.pill, color: current.ink }}
               >
-                Verified workflow
+                {current.badge}
               </span>
             </div>
             <div
@@ -241,12 +277,12 @@ export default function BuyersHero() {
           </div>
           <div
             key={`c-${frame}`}
-            className="px-slide mt-4 rounded-2xl px-4 py-3 text-[12px] font-extrabold"
+            className="px-slide mt-4 rounded-2xl px-4 py-3 pr-16 text-[12px] font-extrabold leading-snug"
             style={{ background: current.pill, color: current.ink }}
           >
             {current.kicker}
             <span className="mt-0.5 block text-[11px] font-medium opacity-60">
-              First-person cooking · focus-locked for Physical AI
+              {current.caption}
             </span>
           </div>
         </div>

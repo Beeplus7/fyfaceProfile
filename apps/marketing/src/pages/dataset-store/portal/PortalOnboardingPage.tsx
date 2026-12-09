@@ -98,6 +98,9 @@ export default function PortalOnboardingPage() {
   const total = FIELDS[side].length;
   const doneCount = total - remaining.length;
 
+  if (side === 'supply') {
+    return <Navigate to="/dataset-store/contributors/onboarding" replace />;
+  }
   if (!session) {
     return <Navigate to={`/dataset-store/portal/signup?side=${side}`} replace />;
   }

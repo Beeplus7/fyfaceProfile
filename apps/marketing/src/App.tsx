@@ -28,6 +28,10 @@ import PortalPage from './pages/dataset-store/portal/PortalPage';
 import PortalAuthPage from './pages/dataset-store/portal/PortalAuthPage';
 import PortalOnboardingPage from './pages/dataset-store/portal/PortalOnboardingPage';
 import PortalRoomPage from './pages/dataset-store/portal/PortalRoomPage';
+import MicaOnboardingPage from './pages/dataset-store/mica/MicaOnboardingPage';
+import MicaPassportPage from './pages/dataset-store/mica/MicaPassportPage';
+import MicaUprmPage from './pages/dataset-store/mica/MicaUprmPage';
+import MicaAdminPage from './pages/dataset-store/mica/MicaAdminPage';
 import GoLiveExpenditurePage from './pages/GoLiveExpenditurePage';
 import RevenueModelPage from './pages/RevenueModelPage';
 import SitemapPage from './pages/SitemapPage';
@@ -94,6 +98,13 @@ export default function App() {
           <Route path="dataset-store/portal/demand" element={<PortalRoomPage side="demand" />} />
           <Route path="dataset-store/portal/supply" element={<PortalRoomPage side="supply" />} />
           <Route path="dataset-store/portal/control" element={<PortalRoomPage side="control" />} />
+          <Route path="dataset-store/contributors/onboarding" element={<MicaOnboardingPage />} />
+          <Route path="dataset-store/contributors/passport" element={<MicaPassportPage />} />
+          <Route path="dataset-store/contributors/uprm" element={<MicaUprmPage />} />
+          <Route path="dataset-store/mica" element={<Navigate to="/dataset-store/contributors/onboarding" replace />} />
+          <Route path="dataset-store/mica/admin" element={<MicaAdminPage />} />
+          <Route path="dataset-store/mica/passport" element={<Navigate to="/dataset-store/contributors/passport" replace />} />
+          <Route path="dataset-store/mica/uprm" element={<Navigate to="/dataset-store/contributors/uprm" replace />} />
           <Route path="portal" element={<Navigate to="/dataset-store/portal" replace />} />
           <Route path="b2b-dataset-store" element={<Navigate to="/dataset-store" replace />} />
 

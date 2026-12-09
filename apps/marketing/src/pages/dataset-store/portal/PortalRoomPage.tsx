@@ -54,12 +54,26 @@ export default function PortalRoomPage({ side }: { side: PortalSide }) {
             </Link>
           ) : null}
           {side === 'supply' ? (
-            <Link
-              to="/dataset-store/contributors"
-              className="rounded-full bg-[#8FFF4A] px-4 py-2.5 text-[13px] font-extrabold text-black"
-            >
-              Capture standards
-            </Link>
+            <>
+              <Link
+                to="/dataset-store/contributors/onboarding"
+                className="rounded-full bg-[#8FFF4A] px-4 py-2.5 text-[13px] font-extrabold text-black"
+              >
+                Open MICA →
+              </Link>
+              <Link
+                to="/dataset-store/contributors/uprm"
+                className="rounded-full bg-[#FFE500] px-4 py-2.5 text-[13px] font-extrabold text-black"
+              >
+                Contributor UPRM
+              </Link>
+              <Link
+                to="/dataset-store/contributors"
+                className="rounded-full border border-white/15 px-4 py-2.5 text-[13px] font-semibold"
+              >
+                Capture standards
+              </Link>
+            </>
           ) : null}
         </div>
 

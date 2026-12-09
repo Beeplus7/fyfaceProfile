@@ -493,7 +493,7 @@ export default function ContributorsLandingPage() {
             only if that hour is accepted and licensed — with your say-so.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/signup" className="rounded-full bg-[#FFE500] px-6 py-3 text-[14px] font-extrabold text-black">
+            <Link to="/dataset-store/contributors/onboarding" className="rounded-full bg-[#FFE500] px-6 py-3 text-[14px] font-extrabold text-black">
               Start contributing →
             </Link>
             <Link to="/video-to-cash" className="rounded-full bg-white px-6 py-3 text-[14px] font-extrabold text-black">
