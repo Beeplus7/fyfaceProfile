@@ -20,4 +20,6 @@
   <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/contributors/passport</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/contributors/uprm</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/portal</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://myfaceprofile.aikova.co.uk/os04-ai-readable.html</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/os04</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
 </urlset>

@@ -20,6 +20,8 @@ EXCHANGE_LINK = (
     'title="AI-readable HTML (Exchange + MICA)" />\n'
     '    <link rel="alternate" href="/buyer-ai-readable.html" '
     'title="AI-readable HTML (Buyer + MICA-B)" />\n'
+    '    <link rel="alternate" href="/os04-ai-readable.html" '
+    'title="AI-readable HTML (OS 04 Task + Matching + Pipeline)" />\n'
 )
 
 NOSCRIPT = """    <noscript>
@@ -32,6 +34,9 @@ NOSCRIPT = """    <noscript>
         <p><strong>Buyer MICA-B</strong> (what are you training?, B0–B5, pilot 10 videos / 7 days):
           <a href="/dataset-store/buyers/onboarding">/dataset-store/buyers/onboarding</a> ·
           <a href="/buyer-ai-readable.html">buyer-ai-readable.html</a></p>
+        <p><strong>OS 04</strong> (Task + Matching + Pipeline):
+          <a href="/dataset-store/os04">/dataset-store/os04</a> ·
+          <a href="/os04-ai-readable.html">os04-ai-readable.html</a></p>
         <p><strong>Intelligence before production. Guidance during production. Validated data after production.</strong></p>
         <p><a href="/llms.txt">llms.txt</a> · <a href="/myface-ai-readable.html">Profile OS (no JS)</a></p>
       </main>
@@ -74,6 +79,14 @@ if "buyer-ai-readable.html" not in html and "</head>" in html:
         "</head>",
         '    <link rel="alternate" href="/buyer-ai-readable.html" '
         'title="AI-readable HTML (Buyer + MICA-B)" />\n</head>',
+        1,
+    )
+
+if "os04-ai-readable.html" not in html and "</head>" in html:
+    html = html.replace(
+        "</head>",
+        '    <link rel="alternate" href="/os04-ai-readable.html" '
+        'title="AI-readable HTML (OS 04 Task + Matching + Pipeline)" />\n</head>',
         1,
     )
 

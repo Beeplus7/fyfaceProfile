@@ -43,6 +43,16 @@ PROFILES = {
             "7 days. No Day-1 volume order."
         ),
     },
+    "os04": {
+        "url": "https://myfaceprofile.aikova.co.uk/dataset-store/os04",
+        "title": "MyFace OS 04 — Task + Matching + Pipeline",
+        "og": "OS 04 — Task Brief, 7-filter match, Pipeline A–Z",
+        "mark": "os04",
+        "desc": (
+            "OS 04 is the MyFace factory bridge: Buyer Memory → Task Brief → 7-filter matching → "
+            "Contributor UPRM → Pipeline A-to-Z. Eligible pay only. Buyer never sees contributor name or face."
+        ),
+    },
 }
 cfg = PROFILES.get(PROFILE, PROFILES["mica"])
 URL = cfg["url"]
@@ -150,6 +160,16 @@ NOSCRIPT = {
         '<a href="/buyer-ai-readable.html">/buyer-ai-readable.html</a>. '
         'Live: <a href="/dataset-store/buyers/onboarding">'
         '/dataset-store/buyers/onboarding</a>. This is not contributor onboarding.</p>'
+        '</main></noscript>'
+    ),
+    "os04": (
+        '<noscript><main style="max-width:920px;margin:0 auto;padding:32px 20px;'
+        'font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF">'
+        '<h1>MyFace OS 04 — Task + Matching + Pipeline</h1>'
+        '<p>JavaScript is required for the live factory floor. Full no-JS text: '
+        '<a href="/os04-ai-readable.html">/os04-ai-readable.html</a>. '
+        'Live: <a href="/dataset-store/os04">/dataset-store/os04</a>. '
+        'Not contributor onboarding. Not buyer onboarding.</p>'
         '</main></noscript>'
     ),
 }

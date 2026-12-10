@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PortalChrome from '../portal/PortalChrome';
 import { loadBuyer } from '../../../lib/mica-b/store';
@@ -5,6 +6,9 @@ import { buildBuyerTodos, scoreBuyer } from '../../../lib/mica-b/readiness';
 import { emptyBuyer, LEVEL_LABEL_B } from '../../../lib/mica-b/types';
 import { buildSpecFilters, matchContributorSpec } from '../../../lib/mica-b/matching';
 import { DEMO } from '../../../lib/mica/demo';
+import { getPipeline, getTaskBriefs } from '../../../lib/os04/db';
+import { getVideoForBuyer } from '../../../lib/os04/pipeline';
+import type { TaskBrief } from '../../../lib/os04/schema';
 
 const PIPELINE = [
   'Requested',
@@ -23,6 +27,23 @@ const PIPELINE = [
 export default function MicaBUprmPage() {
   const mem = loadBuyer();
   const view = mem || emptyBuyer();
+  const [os04Briefs, setOs04Briefs] = useState<TaskBrief[]>([]);
+  const [os04Videos, setOs04Videos] = useState<ReturnType<typeof getVideoForBuyer>[]>([]);
+
+  useEffect(() => {
+    const buyerId = mem?.id;
+    void (async () => {
+      try {
+        const briefs = buyerId ? await getTaskBriefs(buyerId) : [];
+        setOs04Briefs(briefs);
+        const vids = await getPipeline();
+        const ids = new Set(briefs.map((b) => b.id));
+        setOs04Videos(vids.filter((v) => ids.has(v.taskId)).slice(0, 12).map(getVideoForBuyer));
+      } catch {
+        /* OS 04 optional */
+      }
+    })();
+  }, [mem?.id]);
   const r = scoreBuyer(view);
   const name = view.company.contactName || view.company.legalName || 'Buyer';
   const todos = mem ? buildBuyerTodos(mem) : [];
@@ -181,12 +202,20 @@ export default function MicaBUprmPage() {
               Demo queue. Buyer sees anonymised ID + level + QA — never name or face.
             </p>
             <ul className="mt-3 space-y-2">
-              {[
-                { id: 'MF-0001', qa: 94, status: 'Pass' },
-                { id: 'clip-02', qa: 71, status: 'Reject · blur on tool' },
-                { id: 'clip-03', qa: 88, status: 'Review' },
-              ].map((row) => (
-                <li key={row.id} className="flex items-center justify-between rounded-2xl border border-white/10 px-3 py-3 text-[12px]">
+              {(os04Videos.length
+                ? os04Videos.map((row) => ({
+                    id: row.contributorCode,
+                    qa: row.qaScore ?? 0,
+                    status: row.buyerDecision === 'Accepted' ? 'Pass' : row.status,
+                    videoId: row.videoId,
+                  }))
+                : [
+                    { id: 'MF-0001', qa: 94, status: 'Pass', videoId: 'demo' },
+                    { id: 'clip-02', qa: 71, status: 'Reject · blur on tool', videoId: 'demo-2' },
+                    { id: 'clip-03', qa: 88, status: 'Review', videoId: 'demo-3' },
+                  ]
+              ).map((row) => (
+                <li key={row.videoId} className="flex items-center justify-between rounded-2xl border border-white/10 px-3 py-3 text-[12px]">
                   <span>
                     <span className="font-mono2 text-white/40">{row.id}</span>
                     <span className="ml-2 font-bold">{row.qa}/100</span>
@@ -197,11 +226,16 @@ export default function MicaBUprmPage() {
             </ul>
             <p className="mt-4 font-mono2 text-[10px] text-white/40">DATASET LIBRARY</p>
             <div className="mt-2 rounded-2xl border border-white/10 px-3 py-3 text-[13px]">
-              <p className="font-bold">{view.demand.request.name || 'No pack yet'}</p>
+              <p className="font-bold">{os04Briefs[0]?.taskName || view.demand.request.name || 'No pack yet'}</p>
               <p className="text-[12px] text-white/45">
-                {view.demand.request.category || 'Category TBC'} · {view.legal.licence || 'Licence TBC'} ·{' '}
+                {os04Briefs[0]?.skill || view.demand.request.category || 'Category TBC'} · {view.legal.licence || 'Licence TBC'} ·{' '}
                 {view.qa.deliveryFormat || 'MP4 + JSON'}
               </p>
+              {os04Briefs.slice(1).map((b) => (
+                <p key={b.id} className="mt-1 text-[12px] text-white/45">
+                  {b.taskName} · {b.status}
+                </p>
+              ))}
             </div>
           </article>
         </div>
@@ -221,6 +255,9 @@ export default function MicaBUprmPage() {
           </Link>
           <Link to="/dataset-store/mica-b/admin" className="rounded-full border border-white/15 px-5 py-3 text-[13px] font-bold">
             Admin centre
+          </Link>
+          <Link to="/dataset-store/os04" className="rounded-full border border-white/15 px-5 py-3 text-[13px] font-bold">
+            OS 04
           </Link>
         </div>
       </div>

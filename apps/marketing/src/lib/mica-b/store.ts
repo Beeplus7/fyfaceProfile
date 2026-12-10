@@ -36,6 +36,11 @@ export function saveBuyer(m: BuyerMemory) {
     markOnboardingDone('demand', { micaB: next.code, __done: true });
   }
   void persistRemote(next);
+  void import('../os04/db')
+    .then(({ syncBuyerRequestFromMemory }) => syncBuyerRequestFromMemory(next))
+    .catch(() => {
+      /* OS 04 tables may not exist yet — onboarding must not fail */
+    });
   return next;
 }
 

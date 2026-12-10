@@ -36,6 +36,11 @@ export function saveMe(m: ContributorMemory) {
     markOnboardingDone('supply', { mica: next.code, __done: true });
   }
   void persistRemote(next);
+  void import('../os04/db')
+    .then(({ syncContributorFromMemory }) => syncContributorFromMemory(next))
+    .catch(() => {
+      /* OS 04 tables may not exist yet — onboarding must not fail */
+    });
   return next;
 }
 

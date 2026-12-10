@@ -26,6 +26,7 @@ export const SITE_PAGES: SitePage[] = [
   { path: '/dataset-store/contributors/onboarding', label: 'MICA Onboarding', group: 'core', blurb: 'AI companion · 10 phases' },
   { path: '/dataset-store/contributors/uprm', label: 'Contributor UPRM', group: 'core', blurb: 'Memory-fed preview dashboard' },
   { path: '/dataset-store/mica/admin', label: 'Onboarding Admin', group: 'core', blurb: 'Review queue · 5 memories' },
+  { path: '/dataset-store/os04', label: 'OS 04 Task + Matching + Pipeline', group: 'core', blurb: 'Buyer Memory → Brief → 7-filter match → Pipeline' },
   { path: '/video-to-cash', label: 'Video → Cash', group: 'core', blurb: 'Capture guide · dual pay' },
   { path: '/trust', label: 'Trust Ledger', group: 'core', blurb: 'TrustScore 4.9' },
   { path: '/verticals', label: 'Verticals Hub', group: 'verticals', blurb: 'All trades' },

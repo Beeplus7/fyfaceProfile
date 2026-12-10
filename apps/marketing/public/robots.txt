@@ -84,3 +84,4 @@ Sitemap: https://myfaceprofile.aikova.co.uk/sitemap.xml
 # No-JS HTML mirror (Profile OS): https://myfaceprofile.aikova.co.uk/myface-ai-readable.html
 # No-JS HTML mirror (Exchange + MICA): https://myfaceprofile.aikova.co.uk/exchange-ai-readable.html
 # No-JS HTML mirror (Buyer + MICA-B): https://myfaceprofile.aikova.co.uk/buyer-ai-readable.html
+# No-JS HTML mirror (OS 04): https://myfaceprofile.aikova.co.uk/os04-ai-readable.html

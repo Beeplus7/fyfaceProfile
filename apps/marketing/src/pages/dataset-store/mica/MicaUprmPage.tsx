@@ -1,6 +1,9 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PortalChrome from '../portal/PortalChrome';
 import { loadMe } from '../../../lib/mica/store';
+import { getPipeline } from '../../../lib/os04/db';
+import type { PipelineVideo } from '../../../lib/os04/schema';
 import { buildTodos, scoreReadiness } from '../../../lib/mica/readiness';
 import { emptyMemory, LEVEL_LABEL } from '../../../lib/mica/types';
 import { buildExampleBrief, matchTasks } from '../../../lib/mica/matching';
@@ -12,6 +15,13 @@ const BARS = [12, 18, 22, 28, 24, 31];
 export default function MicaUprmPage() {
   const mem = loadMe();
   const r = mem ? scoreReadiness(mem) : null;
+  const [os04Mine, setOs04Mine] = useState<PipelineVideo[]>([]);
+  useEffect(() => {
+    const code = mem?.code;
+    void getPipeline()
+      .then((rows) => setOs04Mine(code ? rows.filter((v) => v.contributorCode === code) : []))
+      .catch(() => {});
+  }, [mem?.code]);
   const name = mem?.identity.displayName || mem?.identity.firstName || 'Contributor';
   const view = mem || emptyMemory();
   const todos = mem ? buildTodos(mem) : [];
@@ -76,18 +86,30 @@ export default function MicaUprmPage() {
           <article className="rounded-[24px] border border-white/10 bg-[#111]/90 p-5">
             <p className="font-mono2 text-[10px] text-[#8FFF4A]">INTELLIGENT TO-DO · GAP DETECTION</p>
             <ul className="mt-3 space-y-2">
-              {(todos.length
-                ? todos
-                : [
-                    {
-                      id: 'ok',
-                      title: 'No blocking gaps on this draft',
-                      reason: 'Keep recording eligible hours only',
-                      priority: 'later' as const,
-                      system: 'UPRM',
-                      unlocks: 'Matched example tasks stay unlocked while these filters remain live',
-                    },
-                  ]
+              {([
+                ...os04Mine
+                  .filter((v) => v.reshootTodo || v.buyerDecision === 'Reshoot')
+                  .map((v) => ({
+                    id: v.videoId,
+                    title: v.reshootTodo || `Reshoot - ${v.rejectReason}`,
+                    reason: v.status === 'Capturing' ? 'Capturing' : v.status,
+                    priority: 'now' as const,
+                    system: 'OS 04',
+                    unlocks: v.taskName,
+                  })),
+                ...(todos.length
+                  ? todos
+                  : [
+                      {
+                        id: 'ok',
+                        title: 'No blocking gaps on this draft',
+                        reason: 'Keep recording eligible hours only',
+                        priority: 'later' as const,
+                        system: 'UPRM',
+                        unlocks: 'Matched example tasks stay unlocked while these filters remain live',
+                      },
+                    ]),
+              ] as { id: string; title: string; reason: string; priority: 'now' | 'soon' | 'later'; system: string; unlocks?: string }[]
               ).map((t) => (
                 <li key={t.id} className="rounded-2xl border border-white/10 px-3 py-3">
                   <p className="text-[13px] font-bold">{t.title}</p>
@@ -171,6 +193,9 @@ export default function MicaUprmPage() {
           </Link>
           <Link to="/dataset-store/mica/admin" className="rounded-full border border-white/15 px-5 py-3 text-[13px] font-bold">
             Admin centre
+          </Link>
+          <Link to="/dataset-store/os04" className="rounded-full border border-white/15 px-5 py-3 text-[13px] font-bold">
+            OS 04
           </Link>
         </div>
       </div>

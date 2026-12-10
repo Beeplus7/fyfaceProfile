@@ -36,6 +36,7 @@ import MicaBOnboardingPage from './pages/dataset-store/mica-b/MicaBOnboardingPag
 import MicaBPassportPage from './pages/dataset-store/mica-b/MicaBPassportPage';
 import MicaBUprmPage from './pages/dataset-store/mica-b/MicaBUprmPage';
 import MicaBAdminPage from './pages/dataset-store/mica-b/MicaBAdminPage';
+import Os04Page from './pages/dataset-store/os04/Os04Page';
 import GoLiveExpenditurePage from './pages/GoLiveExpenditurePage';
 import RevenueModelPage from './pages/RevenueModelPage';
 import SitemapPage from './pages/SitemapPage';
@@ -116,6 +117,7 @@ export default function App() {
           <Route path="dataset-store/mica-b/admin" element={<MicaBAdminPage />} />
           <Route path="dataset-store/mica-b/passport" element={<Navigate to="/dataset-store/buyers/passport" replace />} />
           <Route path="dataset-store/mica-b/uprm" element={<Navigate to="/dataset-store/buyers/uprm" replace />} />
+          <Route path="dataset-store/os04" element={<Os04Page />} />
           <Route path="portal" element={<Navigate to="/dataset-store/portal" replace />} />
           <Route path="b2b-dataset-store" element={<Navigate to="/dataset-store" replace />} />
 

@@ -1,0 +1,82 @@
+.px-os04 {
+  --os04-yellow: #ffe600;
+  --os04-green: #8fff4a;
+  --os04-teal: #00e5c0;
+  --os04-orange: #ff8a00;
+  /* VisaGuide / UPRM journey cards: nearly-square blocks that float */
+  --os04-radius: 8px;
+  --os04-radius-inner: 6px;
+  --os04-float:
+    0 20px 50px rgba(0, 0, 0, 0.55),
+    0 8px 20px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.px-os04 .mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+.px-os04 .display {
+  font-family: Poppins, Inter, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.px-os04 .grad {
+  background: linear-gradient(90deg, var(--os04-green), var(--os04-teal), var(--os04-yellow), var(--os04-orange));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.px-os04 .grad-bg {
+  background: linear-gradient(90deg, var(--os04-green), var(--os04-teal), var(--os04-yellow), var(--os04-orange));
+}
+.px-os04 .glass {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.px-os04 .card {
+  border-radius: var(--os04-radius);
+  box-shadow: var(--os04-float);
+  background-color: rgba(17, 17, 17, 0.92);
+}
+.px-os04 input,
+.px-os04 select,
+.px-os04 textarea {
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--os04-radius-inner);
+  padding: 10px 12px;
+  color: #fff;
+  width: 100%;
+  outline: none;
+  font-family: inherit;
+}
+.px-os04 input:focus,
+.px-os04 select:focus,
+.px-os04 textarea:focus {
+  border-color: var(--os04-yellow);
+}
+.px-os04 input[type='range'] {
+  padding: 0;
+  accent-color: var(--os04-yellow);
+}
+.px-os04 .slide {
+  animation: os04slide 0.45s ease both;
+}
+@keyframes os04slide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.px-os04 .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.px-os04 .no-scrollbar {
+  scrollbar-width: none;
+}
