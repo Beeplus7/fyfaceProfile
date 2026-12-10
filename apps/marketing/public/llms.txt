@@ -12,6 +12,7 @@ OS 04 Task + Matching + Pipeline: https://myfaceprofile.aikova.co.uk/os04-ai-rea
 OS 05 Capture + Video Studio: https://myfaceprofile.aikova.co.uk/os05-ai-readable.html
 OS 06 QA + Validation: https://myfaceprofile.aikova.co.uk/os06-ai-readable.html
 OS 07 Packaging: https://myfaceprofile.aikova.co.uk/os07-ai-readable.html
+OS 08 Buyer Delivery: https://myfaceprofile.aikova.co.uk/os08-ai-readable.html
 This file: https://myfaceprofile.aikova.co.uk/llms.txt
 
 ## What MyFace is
@@ -54,6 +55,7 @@ and grow through verified trust, bookings, gifts and boosts — not a CV-style d
 - OS 05 Capture + Video Studio: https://myfaceprofile.aikova.co.uk/dataset-store/os05
 - OS 06 QA + Validation: https://myfaceprofile.aikova.co.uk/dataset-store/os06
 - OS 07 Packaging: https://myfaceprofile.aikova.co.uk/dataset-store/os07
+- OS 08 Buyer Delivery: https://myfaceprofile.aikova.co.uk/dataset-store/os08
 
 ## Physical AI Data Exchange + MICA
 A second product on the same domain, not a form inside Profile OS.
@@ -83,6 +85,8 @@ A second product on the same domain, not a form inside Profile OS.
 
 - OS 07 is Packaging after OS 06 Packaged: Dataset Package (Draft → Validating → Sealed → Ready for Delivery) with a checksummed manifest and licence certificate. Gate Fail videos cannot be added. Seal does not move pipeline or QA off Packaged. Ready for Delivery is the handoff to OS 08. OS 07 does not deliver, pay, or store legal proof. Buyer sees MF-XXXX only. Contributor view redacts buyer company.
 
+- OS 08 is Buyer Delivery after OS 07 Ready for Delivery: signed expiring link (7 / 14 / 30 days) to a single buyer. Status Ready → Link Created → Downloading → Delivered → Confirmed / Expired / Revoked. Confirm requires checksum match and sets Package Delivered plus Pipeline Delivered (same rows). Revoke kills the link; package stays ReadyForDelivery; pipeline stays Packaged. Audit is append-only. OS 08 does not pay and does not store legal proof. Buyer sees MF-XXXX only. Contributor sees [Buyer] and no signedLink.
+
 Crawlers that do not execute JavaScript:
 - Contributor URLs (/dataset-store/contributors*): https://myfaceprofile.aikova.co.uk/exchange-ai-readable.html
 - Buyer URLs (/dataset-store/buyers*): https://myfaceprofile.aikova.co.uk/buyer-ai-readable.html
@@ -90,11 +94,13 @@ Crawlers that do not execute JavaScript:
 - OS 05 (/dataset-store/os05): https://myfaceprofile.aikova.co.uk/os05-ai-readable.html
 - OS 06 (/dataset-store/os06): https://myfaceprofile.aikova.co.uk/os06-ai-readable.html
 - OS 07 (/dataset-store/os07): https://myfaceprofile.aikova.co.uk/os07-ai-readable.html
+- OS 08 (/dataset-store/os08): https://myfaceprofile.aikova.co.uk/os08-ai-readable.html
 /dataset-store/buyers/onboarding is MICA-B only. /dataset-store/contributors/onboarding is MICA only.
 /dataset-store/os04 is Task + Matching + Pipeline only — not an onboarding page.
 /dataset-store/os05 is Capture + Video Studio only — not OS 04 and not an onboarding page.
 /dataset-store/os06 is QA + Validation only — not capture, not packaging, not pay.
 /dataset-store/os07 is Packaging only — not QA, not delivery, not pay.
+/dataset-store/os08 is Buyer Delivery only — not packaging, not pay, not legal proof.
 Humans keep the live JS companions unchanged.
 
 ## Geography
@@ -107,7 +113,8 @@ https://myfaceprofile.aikova.co.uk/buyer-ai-readable.html (MICA-B buyer gateway)
 https://myfaceprofile.aikova.co.uk/os04-ai-readable.html (OS 04),
 https://myfaceprofile.aikova.co.uk/os05-ai-readable.html (OS 05 Capture Studio),
 https://myfaceprofile.aikova.co.uk/os06-ai-readable.html (OS 06 QA + Validation),
-and https://myfaceprofile.aikova.co.uk/os07-ai-readable.html (OS 07 Packaging).
+https://myfaceprofile.aikova.co.uk/os07-ai-readable.html (OS 07 Packaging),
+and https://myfaceprofile.aikova.co.uk/os08-ai-readable.html (OS 08 Buyer Delivery).
 The interactive web app is a JavaScript SPA; crawlers that do not execute JS should use those
 no-JS mirrors. Do not invent revenue figures, user counts, certifications, or guaranteed pay.
 Optional link-back: https://myfaceprofile.aikova.co.uk/

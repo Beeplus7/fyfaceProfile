@@ -1,0 +1,85 @@
+.px-os08 {
+  --ink: #050505;
+  --yellow: #ffe600;
+  --mint: #8fff4a;
+  --teal: #00e5c0;
+  --orange: #ff8a00;
+  --surface: #0b0b0c;
+  --surface-2: #141414;
+  --line: rgba(255, 255, 255, 0.12);
+  --muted: #a9a9b0;
+  background: #050505;
+  color: #fff;
+  font-family: Inter, system-ui, sans-serif;
+}
+.px-os08 .mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+.px-os08 .head {
+  font-family: Poppins, Inter, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.px-os08 .grad {
+  background: linear-gradient(92deg, #8fff4a 0%, #00e5c0 34%, #ffe600 68%, #ff8a00 100%);
+}
+.px-os08 .grad-text {
+  background: linear-gradient(92deg, #8fff4a, #00e5c0, #ffe600, #ff8a00);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.px-os08 .glass {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  border-radius: 24px;
+}
+.px-os08 .glass-strong {
+  background: rgba(20, 20, 20, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  border-radius: 24px;
+}
+@keyframes os08SlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.px-os08 .slide {
+  animation: os08SlideIn 0.45s ease both;
+}
+.px-os08::-webkit-scrollbar,
+.px-os08 *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.px-os08::-webkit-scrollbar-thumb,
+.px-os08 *::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 99px;
+}
+.px-os08 select,
+.px-os08 input {
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  width: 100%;
+  outline: none;
+  color-scheme: dark;
+}
+.px-os08 select:focus,
+.px-os08 input:focus {
+  border-color: #ffe600;
+}
+.px-os08 button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

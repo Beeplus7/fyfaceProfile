@@ -86,6 +86,17 @@ PROFILES = {
             "Buyer sees MF-XXXX only. Does not pay or store legal proof."
         ),
     },
+    "os08": {
+        "url": "https://myfaceprofile.aikova.co.uk/dataset-store/os08",
+        "title": "MyFace OS 08 — Buyer Delivery",
+        "og": "OS 08 — Signed link, checksum, delivery confirm",
+        "mark": "os08",
+        "desc": (
+            "OS 08 is MyFace Buyer Delivery. ReadyForDelivery packages become a signed expiring "
+            "download for one buyer. Confirm sets Package and Pipeline to Delivered. Buyer sees "
+            "MF-XXXX only. Does not pay or store legal proof."
+        ),
+    },
 }
 cfg = PROFILES.get(PROFILE, PROFILES["mica"])
 URL = cfg["url"]
@@ -234,6 +245,16 @@ NOSCRIPT = {
         '<a href="/os07-ai-readable.html">/os07-ai-readable.html</a>. '
         'Live: <a href="/dataset-store/os07">/dataset-store/os07</a>. '
         'Gate Fail videos cannot be added. OS 07 does not deliver.</p>'
+        '</main></noscript>'
+    ),
+    "os08": (
+        '<noscript><main style="max-width:920px;margin:0 auto;padding:32px 20px;'
+        'font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF">'
+        '<h1>MyFace OS 08 — Buyer Delivery</h1>'
+        '<p>JavaScript is required for the live delivery floor. Full no-JS text: '
+        '<a href="/os08-ai-readable.html">/os08-ai-readable.html</a>. '
+        'Live: <a href="/dataset-store/os08">/dataset-store/os08</a>. '
+        'Signed link. Checksum confirm. OS 08 does not pay.</p>'
         '</main></noscript>'
     ),
 }
