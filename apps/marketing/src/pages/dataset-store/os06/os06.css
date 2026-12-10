@@ -23,6 +23,18 @@
 .px-os06 .grad-m {
   background: linear-gradient(90deg, var(--mint), var(--teal), var(--yellow), var(--orange));
 }
+.px-os06 .grad-text {
+  background: linear-gradient(90deg, #2bae3a, #00a99d, #b79a00, #e86a00);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.px-os06 .glass {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 40px rgba(5, 5, 5, 0.1);
+}
 .px-os06 .card {
   border-radius: 24px;
   background: var(--surface);
@@ -62,4 +74,14 @@
 .px-os06 button:disabled {
   cursor: not-allowed;
   opacity: 0.45;
+}
+.px-os06::-webkit-scrollbar,
+.px-os06 *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.px-os06::-webkit-scrollbar-thumb,
+.px-os06 *::-webkit-scrollbar-thumb {
+  background: #d8d3c2;
+  border-radius: 99px;
 }
