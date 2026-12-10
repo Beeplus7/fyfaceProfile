@@ -3,7 +3,7 @@
   --os04-green: #8fff4a;
   --os04-teal: #00e5c0;
   --os04-orange: #ff8a00;
-  /* VisaGuide / UPRM journey cards: nearly-square blocks that float */
+  /* VisaGuide /journey Assessment Results: near-square floating blocks + nested inners */
   --os04-radius: 8px;
   --os04-radius-inner: 6px;
   --os04-float:
@@ -11,6 +11,9 @@
     0 8px 20px rgba(0, 0, 0, 0.4),
     0 0 0 1px rgba(255, 255, 255, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --os04-inner-float:
+    0 8px 20px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .px-os04 .mono {
   font-family: 'JetBrains Mono', monospace;
@@ -38,7 +41,53 @@
 .px-os04 .card {
   border-radius: var(--os04-radius);
   box-shadow: var(--os04-float);
-  background-color: rgba(17, 17, 17, 0.92);
+  background-color: rgba(17, 17, 17, 0.72);
+}
+.px-os04 .card-inner {
+  border-radius: var(--os04-radius-inner);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--os04-inner-float);
+}
+.px-os04 .card-hero {
+  border-radius: var(--os04-radius);
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.55),
+    0 12px 28px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: rgba(17, 17, 17, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.px-os04 .nav-track {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  overflow-x: auto;
+}
+.px-os04 .nav-track button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 10px 16px;
+  border-radius: var(--os04-radius-inner);
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.45);
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.px-os04 .nav-track button:hover {
+  color: rgba(255, 255, 255, 0.75);
+}
+.px-os04 .nav-track button.is-on {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.px-os04 .px-os04-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
 }
 .px-os04 input,
 .px-os04 select,

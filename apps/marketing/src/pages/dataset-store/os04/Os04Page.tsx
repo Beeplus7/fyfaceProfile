@@ -254,9 +254,22 @@ export default function Os04Page() {
     ['admin', 'Admin Command'],
   ];
 
+  const navMeta: { l: string; v: string; Icon: typeof Layers }[] = [
+    { l: 'Layer', v: 'OS 04', Icon: Layers },
+    { l: 'Briefs', v: String(briefs.length), Icon: Database },
+    { l: 'Pipeline', v: String(videos.length), Icon: Gauge },
+    { l: 'Eligible', v: String(eligible.length), Icon: Zap },
+  ];
+
   return (
-    <div data-safe-area-inset-root className="px-os04 overflow-x-clip text-white" style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)', minHeight: '100dvh', background: '#050505' }}>
-      <header data-safe-area-sticky-top style={{ top: 'var(--safe-area-inset-top)' }} className="sticky z-30 bg-[#050505]/90 backdrop-blur border-b border-white/10">
+    <div data-safe-area-inset-root className="px-os04 px-exchange-root relative min-h-[100dvh] overflow-x-clip text-white" style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)' }}>
+      <div className="px-glow px-os04-scene" aria-hidden>
+        <span className="px-g1" />
+        <span className="px-g2" />
+        <span className="px-g3" />
+        <span className="px-eraser" />
+      </div>
+      <header data-safe-area-sticky-top style={{ top: 'var(--safe-area-inset-top)' }} className="sticky z-30 bg-[#050505]/55 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap gap-3 items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-[8px] grad-bg flex items-center justify-center text-black font-black text-xl shrink-0">M</div>
@@ -268,22 +281,33 @@ export default function Os04Page() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="mono text-[11px] px-2 py-1 rounded-full bg-white/10 hidden md:inline">ONE DATABASE · TWO VIEWS</span>
-            <button onClick={loadDemo} disabled={busy} className="bg-[#FFE600] text-black font-bold px-3 py-2 rounded-xl text-sm disabled:opacity-50">
+            <span className="mono text-[11px] px-2 py-1 rounded-[6px] card-inner hidden md:inline">ONE DATABASE · TWO VIEWS</span>
+            <button onClick={loadDemo} disabled={busy} className="bg-[#FFE600] text-black font-bold px-3 py-2 rounded-[8px] text-sm disabled:opacity-50">
               {busy ? 'Saving…' : 'Load demo data'}
             </button>
           </div>
         </div>
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
+      </header>
+
+      <main className="relative z-[1] max-w-[1440px] mx-auto px-4 sm:px-6 py-5 pb-16">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+          {navMeta.map((s) => (
+            <div key={s.l} className="card-inner p-3.5">
+              <div className="flex items-center gap-2 mb-1">
+                <s.Icon size={14} className="text-[#FFE600]" />
+                <span className="mono text-[10px] uppercase tracking-[0.16em] text-white/45">{s.l}</span>
+              </div>
+              <p className="font-bold text-sm truncate">{s.v}</p>
+            </div>
+          ))}
+        </div>
+        <div className="glass card nav-track no-scrollbar mb-5">
           {tabs.map(([id, label]) => (
-            <button key={id} onClick={() => setTab(id)} className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold ${tab === id ? 'bg-white text-black' : 'bg-white/10 hover:bg-white/20'}`}>
+            <button key={id} type="button" onClick={() => setTab(id)} className={tab === id ? 'is-on' : ''}>
               {label}
             </button>
           ))}
         </div>
-      </header>
-
-      <main className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 pb-16">
         {apiError && <div className="glass card p-4 mb-4 text-sm text-amber-200">{apiError}</div>}
         {notice && (
           <div className="glass card p-4 mb-4 flex justify-between gap-3 text-sm">
@@ -310,26 +334,29 @@ export default function Os04Page() {
             </h1>
             <p className="text-white/70 mt-3 max-w-[720px]">Intelligence before production. Guidance during production. Validated data after production. Guide the objective. Preserve the human behaviour. Validate the evidence.</p>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
-              {[
-                { l: 'Active requests', v: String(briefs.length), sub: 'Task Briefs live' },
-                { l: 'Videos needed', v: String(briefs.reduce((s, b) => s + (b.needVideos || 0), 0)), sub: 'Across briefs' },
-                { l: 'Matched contributors', v: String(eligible.length), sub: 'Eligible for selected brief' },
-                { l: 'In pipeline', v: String(videos.length), sub: 'Videos tracked' },
-                { l: 'In QA', v: String(inQA), sub: 'Auto + Human + Buyer' },
-                { l: 'Delivered', v: String(delivered), sub: 'Packaged + Delivered + Paid' },
-                { l: 'Acceptance rate', v: `${acceptanceRate}%`, sub: 'Buyer Accepted' },
-                { l: 'Avg QA', v: qaAvg ? String(qaAvg) : '—', sub: 'Scored videos' },
-              ].map((s, i) => (
-                <div key={s.l} className="glass card p-4 slide" style={{ animationDelay: `${i * 40}ms` }}>
-                  <p className="mono text-[11px] uppercase tracking-wider text-white/50">{s.l}</p>
-                  <p className="display text-3xl sm:text-4xl mt-1">{s.v}</p>
-                  <p className="text-xs text-white/50 mt-1">{s.sub}</p>
-                </div>
-              ))}
+            <div className="glass card p-4 sm:p-5 mt-6">
+              <h2 className="font-bold mb-3">Floor summary</h2>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                {[
+                  { l: 'Active requests', v: String(briefs.length), sub: 'Task Briefs live' },
+                  { l: 'Videos needed', v: String(briefs.reduce((s, b) => s + (b.needVideos || 0), 0)), sub: 'Across briefs' },
+                  { l: 'Matched contributors', v: String(eligible.length), sub: 'Eligible for selected brief' },
+                  { l: 'In pipeline', v: String(videos.length), sub: 'Videos tracked' },
+                  { l: 'In QA', v: String(inQA), sub: 'Auto + Human + Buyer' },
+                  { l: 'Delivered', v: String(delivered), sub: 'Packaged + Delivered + Paid' },
+                  { l: 'Acceptance rate', v: `${acceptanceRate}%`, sub: 'Buyer Accepted' },
+                  { l: 'Avg QA', v: qaAvg ? String(qaAvg) : '—', sub: 'Scored videos' },
+                ].map((s, i) => (
+                  <div key={s.l} className="card-inner p-3.5 slide" style={{ animationDelay: `${i * 40}ms` }}>
+                    <p className="mono text-[10px] uppercase tracking-[0.14em] text-white/45">{s.l}</p>
+                    <p className="display text-2xl sm:text-3xl mt-1">{s.v}</p>
+                    <p className="text-xs text-white/45 mt-1">{s.sub}</p>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="glass card p-4 sm:p-5 mt-4 border-l-4 !border-l-[#FFE600]">
+            <div className="card-hero p-4 sm:p-5 mt-4 border-l-4 border-l-[#FFE600]">
               <div className="flex gap-3">
                 <AlertTriangle className="text-[#FFE600] shrink-0" />
                 <div>
@@ -353,7 +380,7 @@ export default function Os04Page() {
                 {STAGES.map((s, i) => {
                   const n = videos.filter((v) => v.status === s).length;
                   return (
-                    <div key={s} className="flex-1 min-w-[92px]">
+                    <div key={s} className="card-inner flex-1 min-w-[92px] p-2.5">
                       <div className="h-2 rounded-full grad-bg opacity-90" style={{ width: `${Math.min(100, 20 + i * 7)}%` }} />
                       <p className="mono text-[10px] mt-2 text-white/60">{s.toUpperCase()}</p>
                       <p className="font-bold">
@@ -548,38 +575,39 @@ export default function Os04Page() {
           <>
             <h1 className="display text-[clamp(2rem,4vw,3.2rem)]">Matching Engine</h1>
             <p className="text-white/60 text-sm mt-1">7 filters, in order. Adjust the Buyer Spec and watch the pool update instantly.</p>
-            <div className="flex flex-wrap gap-2 mt-4">
+            <div className="glass card nav-track no-scrollbar mt-4">
               {briefs.map((b) => (
                 <button
                   key={b.id}
+                  type="button"
                   onClick={() => {
                     setSelectedBriefId(b.id);
                     setQaOverride(null);
                     setMountOverride('');
                     setCountryOverride('');
                   }}
-                  className={`px-3 py-2 rounded-full text-sm font-semibold ${selectedBriefId === b.id ? 'bg-[#FFE600] text-black' : 'bg-white/10'}`}
+                  className={selectedBriefId === b.id ? 'is-on' : ''}
                 >
                   {b.taskName}
                 </button>
               ))}
             </div>
 
-            <div className="glass card p-5 mt-4 grid md:grid-cols-3 gap-4">
-              <label>
+            <div className="glass card p-5 mt-4 grid md:grid-cols-3 gap-3">
+              <label className="card-inner p-3">
                 <span className="mono text-xs text-white/60 flex justify-between">
                   QA MIN <b className="text-[#FFE600]">{effectiveBrief?.qaMin}</b>
                 </span>
                 <input type="range" min={70} max={98} value={effectiveBrief?.qaMin || 90} onChange={(e) => setQaOverride(Number(e.target.value))} />
               </label>
-              <label>
+              <label className="card-inner p-3">
                 <span className="mono text-xs text-white/60">MOUNT</span>
                 <select value={mountOverride || effectiveBrief?.mount || 'Chest'} onChange={(e) => setMountOverride(e.target.value)}>
                   <option>Chest</option>
                   <option>Head</option>
                 </select>
               </label>
-              <label>
+              <label className="card-inner p-3">
                 <span className="mono text-xs text-white/60">COUNTRY FOCUS</span>
                 <select value={countryOverride} onChange={(e) => setCountryOverride(e.target.value)}>
                   <option value="">All brief countries</option>
@@ -622,9 +650,9 @@ export default function Os04Page() {
               <p className="mono text-xs text-white/50 mt-3">F1 Legal · F2 Skill · F3 Environment · F4 Equipment · F5 Quality · F6 Availability+Location · F7 Price+Preference</p>
             </div>
 
-            <div className="mt-4 space-y-2">
+            <div className="glass card p-3 mt-4 space-y-2">
               {matchResults.map((c) => (
-                <div key={c.id} className="glass card p-4 flex flex-wrap gap-3 items-center justify-between">
+                <div key={c.id} className="card-inner p-4 flex flex-wrap gap-3 items-center justify-between">
                   <div className="min-w-0">
                     <p className="font-bold mono">
                       {c.id} · L{c.level} · QA {c.quality?.practicalQA}
@@ -650,11 +678,11 @@ export default function Os04Page() {
                 <h1 className="display text-[clamp(2rem,4vw,3.2rem)]">Pipeline A–Z</h1>
                 <p className="text-white/60 text-sm mt-1">One record. Two views. Same truth.</p>
               </div>
-              <div className="flex bg-white/10 rounded-full p-1">
-                <button onClick={() => setViewMode('buyer')} className={`px-4 py-2 rounded-full text-sm font-bold ${viewMode === 'buyer' ? 'bg-[#FFE600] text-black' : ''}`}>
+              <div className="glass card nav-track no-scrollbar">
+                <button type="button" onClick={() => setViewMode('buyer')} className={viewMode === 'buyer' ? 'is-on' : ''}>
                   Buyer view
                 </button>
-                <button onClick={() => setViewMode('contributor')} className={`px-4 py-2 rounded-full text-sm font-bold ${viewMode === 'contributor' ? 'bg-[#FFE600] text-black' : ''}`}>
+                <button type="button" onClick={() => setViewMode('contributor')} className={viewMode === 'contributor' ? 'is-on' : ''}>
                   Contributor view
                 </button>
               </div>
@@ -766,7 +794,7 @@ export default function Os04Page() {
               <div className="glass card p-5">
                 <h3 className="font-bold">Review queue — Buyer QA</h3>
                 {videos.filter((v) => v.status === 'Buyer QA').map((v) => (
-                  <div key={v.videoId} className="flex flex-wrap justify-between gap-2 py-3 border-b border-white/10">
+                  <div key={v.videoId} className="card-inner flex flex-wrap justify-between gap-2 p-3 mt-2">
                     <span className="text-sm">
                       {v.videoId} · {v.contributorIdAnonymised} · QA {v.qaScore}
                     </span>
@@ -803,7 +831,7 @@ export default function Os04Page() {
             <div className="glass card p-5 mt-4">
               <h3 className="font-bold">All requests</h3>
               {briefs.map((b) => (
-                <p key={b.id} className="text-sm py-2 border-b border-white/10 flex justify-between gap-2">
+                <p key={b.id} className="card-inner text-sm p-3 mt-2 flex justify-between gap-2">
                   <span>{b.taskName}</span>
                   <span className="text-white/50">
                     {b.needVideos} videos · £{b.payPerVideo} · QA {b.qaMin}
