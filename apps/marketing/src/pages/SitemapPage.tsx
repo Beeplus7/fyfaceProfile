@@ -35,6 +35,7 @@ const coreOS: PageCard[] = [
   { path: '/dataset-store/portal', label: 'Exchange Portal · 3 doors', artifact: 'artifact 10d', keyword: 'Demand Supply Control portal', status: 'Built' },
   { path: '/dataset-store/os04', label: 'OS 04 · Task + Matching + Pipeline', artifact: 'artifact 10g', keyword: '7-filter matching pipeline', status: 'Built' },
   { path: '/dataset-store/os05', label: 'OS 05 · Capture + Video Studio', artifact: 'artifact 10h', keyword: 'Capture studio upload pipeline', status: 'Built' },
+  { path: '/dataset-store/os06', label: 'OS 06 · QA + Validation', artifact: 'artifact 10i', keyword: 'AutoQA HumanQA BuyerQA gates', status: 'Built' },
   { path: '/trust', label: 'No.8 Trust Ledger', artifact: 'artifact 10', keyword: 'TrustScore 4.9 verified reviews', status: 'Built' },
 ];
 

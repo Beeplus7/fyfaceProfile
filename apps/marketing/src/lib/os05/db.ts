@@ -177,6 +177,13 @@ export async function completeUpload(sessionId: string, fileInfo: FileInfo, file
   };
   await upsertSession(uploaded);
   await patchPipelineUploaded(uploaded);
+  try {
+    const { createQAReviewFromUpload } = await import('../os06/db');
+    await createQAReviewFromUpload(uploaded);
+  } catch (e) {
+    /* OS 06 may not be applied yet — studio upload still succeeds */
+    void e;
+  }
   return uploaded;
 }
 

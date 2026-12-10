@@ -22,6 +22,10 @@ EXCHANGE_LINK = (
     'title="AI-readable HTML (Buyer + MICA-B)" />\n'
     '    <link rel="alternate" href="/os04-ai-readable.html" '
     'title="AI-readable HTML (OS 04 Task + Matching + Pipeline)" />\n'
+    '    <link rel="alternate" href="/os05-ai-readable.html" '
+    'title="AI-readable HTML (OS 05 Capture + Video Studio)" />\n'
+    '    <link rel="alternate" href="/os06-ai-readable.html" '
+    'title="AI-readable HTML (OS 06 QA + Validation)" />\n'
 )
 
 NOSCRIPT = """    <noscript>
@@ -37,6 +41,12 @@ NOSCRIPT = """    <noscript>
         <p><strong>OS 04</strong> (Task + Matching + Pipeline):
           <a href="/dataset-store/os04">/dataset-store/os04</a> ·
           <a href="/os04-ai-readable.html">os04-ai-readable.html</a></p>
+        <p><strong>OS 05</strong> (Capture + Video Studio):
+          <a href="/dataset-store/os05">/dataset-store/os05</a> ·
+          <a href="/os05-ai-readable.html">os05-ai-readable.html</a></p>
+        <p><strong>OS 06</strong> (QA + Validation):
+          <a href="/dataset-store/os06">/dataset-store/os06</a> ·
+          <a href="/os06-ai-readable.html">os06-ai-readable.html</a></p>
         <p><strong>Intelligence before production. Guidance during production. Validated data after production.</strong></p>
         <p><a href="/llms.txt">llms.txt</a> · <a href="/myface-ai-readable.html">Profile OS (no JS)</a></p>
       </main>
@@ -87,6 +97,22 @@ if "os04-ai-readable.html" not in html and "</head>" in html:
         "</head>",
         '    <link rel="alternate" href="/os04-ai-readable.html" '
         'title="AI-readable HTML (OS 04 Task + Matching + Pipeline)" />\n</head>',
+        1,
+    )
+
+if "os05-ai-readable.html" not in html and "</head>" in html:
+    html = html.replace(
+        "</head>",
+        '    <link rel="alternate" href="/os05-ai-readable.html" '
+        'title="AI-readable HTML (OS 05 Capture + Video Studio)" />\n</head>',
+        1,
+    )
+
+if "os06-ai-readable.html" not in html and "</head>" in html:
+    html = html.replace(
+        "</head>",
+        '    <link rel="alternate" href="/os06-ai-readable.html" '
+        'title="AI-readable HTML (OS 06 QA + Validation)" />\n</head>',
         1,
     )
 

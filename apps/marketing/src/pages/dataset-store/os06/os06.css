@@ -1,0 +1,65 @@
+.px-os06 {
+  --ink: #050505;
+  --yellow: #ffe600;
+  --mint: #8fff4a;
+  --teal: #00e5c0;
+  --orange: #ff8a00;
+  --paper: #f4f2ea;
+  --surface: #ffffff;
+  --muted: #6b6b66;
+  --line: #e2ded0;
+  --red: #ff2d2d;
+  --green: #0fa35a;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+}
+.px-os06 .font-head {
+  font-family: Poppins, Inter, sans-serif;
+}
+.px-os06 .font-mono2 {
+  font-family: 'JetBrains Mono', monospace;
+}
+.px-os06 .grad-m {
+  background: linear-gradient(90deg, var(--mint), var(--teal), var(--yellow), var(--orange));
+}
+.px-os06 .card {
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(5, 5, 5, 0.06);
+}
+.px-os06 .slide-in {
+  animation: os06SlideIn 0.45s ease both;
+}
+@keyframes os06SlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.px-os06 .bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #ece9dc;
+  overflow: hidden;
+}
+.px-os06 .bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--mint), var(--teal));
+}
+.px-os06 input,
+.px-os06 textarea,
+.px-os06 select,
+.px-os06 button {
+  font-family: inherit;
+}
+.px-os06 button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

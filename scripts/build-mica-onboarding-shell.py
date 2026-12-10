@@ -53,6 +53,28 @@ PROFILES = {
             "Contributor UPRM → Pipeline A-to-Z. Eligible pay only. Buyer never sees contributor name or face."
         ),
     },
+    "os05": {
+        "url": "https://myfaceprofile.aikova.co.uk/dataset-store/os05",
+        "title": "MyFace OS 05 — Capture + Video Studio",
+        "og": "OS 05 — Frozen Brief, capture gates, checksum upload",
+        "mark": "os05",
+        "desc": (
+            "OS 05 is the MyFace Capture + Video Studio. Accept freezes the OS 04 Brief. Spec, privacy "
+            "and safety gates block upload. Eligible pay only. Buyer sees MF-XXXX, never a name. "
+            "Does not set AutoQA, does not pay, and does not store legal proof."
+        ),
+    },
+    "os06": {
+        "url": "https://myfaceprofile.aikova.co.uk/dataset-store/os06",
+        "title": "MyFace OS 06 — QA + Validation",
+        "og": "OS 06 — AutoQA, gates, HumanQA, BuyerQA",
+        "mark": "os06",
+        "desc": (
+            "OS 06 is MyFace QA + Validation. Uploaded → AutoQA → HumanQA → BuyerQA. Mandatory Fail "
+            "gates block Accept. Fail is not a low score. Buyer sees MF-XXXX only. Does not capture, "
+            "package, deliver, pay, or store legal proof."
+        ),
+    },
 }
 cfg = PROFILES.get(PROFILE, PROFILES["mica"])
 URL = cfg["url"]
@@ -170,6 +192,27 @@ NOSCRIPT = {
         '<a href="/os04-ai-readable.html">/os04-ai-readable.html</a>. '
         'Live: <a href="/dataset-store/os04">/dataset-store/os04</a>. '
         'Not contributor onboarding. Not buyer onboarding.</p>'
+        '</main></noscript>'
+    ),
+    "os05": (
+        '<noscript><main style="max-width:920px;margin:0 auto;padding:32px 20px;'
+        'font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF">'
+        '<h1>MyFace OS 05 — Capture + Video Studio</h1>'
+        '<p>JavaScript is required for the live studio. Full no-JS text: '
+        '<a href="/os05-ai-readable.html">/os05-ai-readable.html</a>. '
+        'Live: <a href="/dataset-store/os05">/dataset-store/os05</a>. '
+        'Not OS 04. Not contributor onboarding. Not buyer onboarding. '
+        'Does not set AutoQA, does not pay, does not store legal proof.</p>'
+        '</main></noscript>'
+    ),
+    "os06": (
+        '<noscript><main style="max-width:920px;margin:0 auto;padding:32px 20px;'
+        'font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF">'
+        '<h1>MyFace OS 06 — QA + Validation</h1>'
+        '<p>JavaScript is required for the live QA floor. Full no-JS text: '
+        '<a href="/os06-ai-readable.html">/os06-ai-readable.html</a>. '
+        'Live: <a href="/dataset-store/os06">/dataset-store/os06</a>. '
+        'Fail is not a low score. It is a block. Buyer sees MF-XXXX only.</p>'
         '</main></noscript>'
     ),
 }
