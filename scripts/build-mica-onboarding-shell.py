@@ -75,6 +75,17 @@ PROFILES = {
             "package, deliver, pay, or store legal proof."
         ),
     },
+    "os07": {
+        "url": "https://myfaceprofile.aikova.co.uk/dataset-store/os07",
+        "title": "MyFace OS 07 — Packaging",
+        "og": "OS 07 — Dataset package, manifest, licence certificate",
+        "mark": "os07",
+        "desc": (
+            "OS 07 is MyFace Packaging. Packaged pipeline videos become a Dataset Package with a "
+            "manifest and licence certificate. Gate Fail videos cannot be added. Seal does not deliver. "
+            "Buyer sees MF-XXXX only. Does not pay or store legal proof."
+        ),
+    },
 }
 cfg = PROFILES.get(PROFILE, PROFILES["mica"])
 URL = cfg["url"]
@@ -213,6 +224,16 @@ NOSCRIPT = {
         '<a href="/os06-ai-readable.html">/os06-ai-readable.html</a>. '
         'Live: <a href="/dataset-store/os06">/dataset-store/os06</a>. '
         'Fail is not a low score. It is a block. Buyer sees MF-XXXX only.</p>'
+        '</main></noscript>'
+    ),
+    "os07": (
+        '<noscript><main style="max-width:920px;margin:0 auto;padding:32px 20px;'
+        'font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF">'
+        '<h1>MyFace OS 07 — Packaging</h1>'
+        '<p>JavaScript is required for the live packaging floor. Full no-JS text: '
+        '<a href="/os07-ai-readable.html">/os07-ai-readable.html</a>. '
+        'Live: <a href="/dataset-store/os07">/dataset-store/os07</a>. '
+        'Gate Fail videos cannot be added. OS 07 does not deliver.</p>'
         '</main></noscript>'
     ),
 }

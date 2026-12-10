@@ -87,3 +87,4 @@ Sitemap: https://myfaceprofile.aikova.co.uk/sitemap.xml
 # No-JS HTML mirror (OS 04): https://myfaceprofile.aikova.co.uk/os04-ai-readable.html
 # No-JS HTML mirror (OS 05): https://myfaceprofile.aikova.co.uk/os05-ai-readable.html
 # No-JS HTML mirror (OS 06): https://myfaceprofile.aikova.co.uk/os06-ai-readable.html
+# No-JS HTML mirror (OS 07): https://myfaceprofile.aikova.co.uk/os07-ai-readable.html

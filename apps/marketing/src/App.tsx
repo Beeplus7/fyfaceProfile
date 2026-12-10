@@ -39,6 +39,7 @@ import MicaBAdminPage from './pages/dataset-store/mica-b/MicaBAdminPage';
 import Os04Page from './pages/dataset-store/os04/Os04Page';
 import Os05Page from './pages/dataset-store/os05/Os05Page';
 import Os06Page from './pages/dataset-store/os06/Os06Page';
+import Os07Page from './pages/dataset-store/os07/Os07Page';
 import GoLiveExpenditurePage from './pages/GoLiveExpenditurePage';
 import RevenueModelPage from './pages/RevenueModelPage';
 import SitemapPage from './pages/SitemapPage';
@@ -122,6 +123,7 @@ export default function App() {
           <Route path="dataset-store/os04" element={<Os04Page />} />
           <Route path="dataset-store/os05" element={<Os05Page />} />
           <Route path="dataset-store/os06" element={<Os06Page />} />
+          <Route path="dataset-store/os07" element={<Os07Page />} />
           <Route path="portal" element={<Navigate to="/dataset-store/portal" replace />} />
           <Route path="b2b-dataset-store" element={<Navigate to="/dataset-store" replace />} />
 

@@ -1,0 +1,82 @@
+.px-os07 {
+  --bg: #050505;
+  --yellow: #ffe600;
+  --mint: #8fff4a;
+  --teal: #00e5c0;
+  --orange: #ff8a00;
+  --surface: #121212;
+  --surface-2: #1a1a1a;
+  --line: rgba(255, 255, 255, 0.12);
+  --muted: #a8a8a8;
+  background: var(--bg);
+  color: #fff;
+  font-family: Inter, system-ui, sans-serif;
+}
+.px-os07 .font-display {
+  font-family: Poppins, Inter, sans-serif;
+}
+.px-os07 .font-mono2 {
+  font-family: 'JetBrains Mono', monospace;
+}
+.px-os07 .glass {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+}
+.px-os07 .m-gradient {
+  background: linear-gradient(90deg, #8fff4a 0%, #00e5c0 35%, #ffe600 68%, #ff8a00 100%);
+}
+.px-os07 .m-text {
+  background: linear-gradient(90deg, #8fff4a, #00e5c0, #ffe600, #ff8a00);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes os07DropIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.px-os07 .drop-in {
+  animation: os07DropIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes os07PulseDot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.px-os07 .pulse-dot {
+  animation: os07PulseDot 1.6s infinite;
+}
+.px-os07::-webkit-scrollbar,
+.px-os07 *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.px-os07::-webkit-scrollbar-thumb,
+.px-os07 *::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 99px;
+}
+.px-os07::-webkit-scrollbar-track,
+.px-os07 *::-webkit-scrollbar-track {
+  background: transparent;
+}
+.px-os07 input,
+.px-os07 select,
+.px-os07 textarea {
+  color-scheme: dark;
+}
+.px-os07 button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

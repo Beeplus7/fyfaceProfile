@@ -757,6 +757,9 @@ export default function Os04Page() {
                       <Link to={`/dataset-store/os06?video=${encodeURIComponent(v.videoId)}`} className="bg-white/10 text-xs font-bold px-3 py-2 rounded-lg">
                         Open QA
                       </Link>
+                      <Link to={`/dataset-store/os07?video=${encodeURIComponent(v.videoId)}`} className="bg-white/10 text-xs font-bold px-3 py-2 rounded-lg">
+                        Open Packaging
+                      </Link>
                     </div>
                     {rejectFor === v.videoId && (
                       <div className="mt-3 space-y-2">
