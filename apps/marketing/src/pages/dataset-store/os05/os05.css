@@ -1,0 +1,54 @@
+.px-os05 {
+  --ink: #050505;
+  --yellow: #ffe600;
+  --mint: #8fff4a;
+  --teal: #00e5c0;
+  --orange: #ff8a00;
+  --line: rgba(255, 255, 255, 0.12);
+  background: #050505;
+  color: #fff;
+  font-family: Inter, system-ui, sans-serif;
+}
+.px-os05 .font-display {
+  font-family: Poppins, Inter, sans-serif;
+}
+.px-os05 .font-mono2 {
+  font-family: 'JetBrains Mono', monospace;
+}
+.px-os05 .grad-text {
+  background: linear-gradient(90deg, var(--mint), var(--teal), var(--yellow), var(--orange));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.px-os05 .grad-bar {
+  background: linear-gradient(90deg, var(--mint), var(--teal), var(--yellow), var(--orange));
+}
+.px-os05 .glass {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+}
+.px-os05 .card {
+  border-radius: 24px;
+}
+.px-os05 input[type='range'] {
+  accent-color: var(--yellow);
+}
+.px-os05 select,
+.px-os05 input[type='text'],
+.px-os05 textarea {
+  background: #0a0a0a;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: #fff;
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+}
+.px-os05 button {
+  cursor: pointer;
+}
+.px-os05 button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

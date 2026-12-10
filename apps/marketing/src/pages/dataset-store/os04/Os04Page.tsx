@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Search,
   Plus,
@@ -747,6 +748,12 @@ export default function Os04Page() {
                       <button disabled={busy || idx <= 0} onClick={() => updateVideo(v, { status: STAGES[idx - 1] })} className="bg-white/10 text-xs font-bold px-3 py-2 rounded-lg">
                         ← Back
                       </button>
+                      <Link
+                        to={`/dataset-store/os05?task=${encodeURIComponent(v.taskId)}&video=${encodeURIComponent(v.recordId)}&contributor=${encodeURIComponent(v.contributorCode || v.contributorId)}`}
+                        className="bg-white/10 text-xs font-bold px-3 py-2 rounded-lg"
+                      >
+                        Open Studio
+                      </Link>
                     </div>
                     {rejectFor === v.videoId && (
                       <div className="mt-3 space-y-2">

@@ -48,6 +48,7 @@ and grow through verified trust, bookings, gifts and boosts — not a CV-style d
 - Contributor UPRM preview: https://myfaceprofile.aikova.co.uk/dataset-store/contributors/uprm
 - Portal: https://myfaceprofile.aikova.co.uk/dataset-store/portal
 - OS 04 Task + Matching + Pipeline: https://myfaceprofile.aikova.co.uk/dataset-store/os04
+- OS 05 Capture + Video Studio: https://myfaceprofile.aikova.co.uk/dataset-store/os05
 
 ## Physical AI Data Exchange + MICA
 A second product on the same domain, not a form inside Profile OS.
