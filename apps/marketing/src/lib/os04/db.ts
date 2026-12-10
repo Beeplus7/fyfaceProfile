@@ -1,6 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../supabase';
 import { contributorFromMemory, taskBriefFromBuyer } from './fromMemory';
-import { idbAll, idbCount, idbUpsert, isRemoteUnreachable } from './idb';
 import { generateTags, readinessScore, runMatching } from './matching';
 import { getVideoForAdmin, getVideoForBuyer, getVideoForContributor, transitionVideo, viewFor } from './pipeline';
 import { SEED_BRIEFS, SEED_CONTRIBUTORS, SEED_VIDEOS } from './seed';
@@ -22,93 +21,37 @@ const T_BRIEF = 'os04_task_briefs';
 const T_CONTRIB = 'os04_contributors';
 const T_VIDEO = 'os04_pipeline_videos';
 
-/** null = unknown, false = this session already saw DNS/network failure. */
-let remoteOk: boolean | null = null;
-
 function mustClient() {
   if (!supabase || !isSupabaseConfigured) throw new Error('Supabase is not configured');
   return supabase;
 }
 
-function withTimeout<T>(p: PromiseLike<T>, ms = 4000): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('Failed to fetch')), ms);
-    Promise.resolve(p).then(
-      (v) => {
-        clearTimeout(t);
-        resolve(v);
-      },
-      (e) => {
-        clearTimeout(t);
-        reject(e);
-      },
-    );
-  });
-}
-
-async function tryRemote<T>(fn: () => Promise<T>): Promise<T> {
-  if (remoteOk === false) throw new Error('Failed to fetch');
-  try {
-    const v = await withTimeout(fn());
-    remoteOk = true;
-    return v;
-  } catch (e) {
-    if (isRemoteUnreachable(e)) remoteOk = false;
-    throw e;
-  }
-}
-
 async function allPayload<T>(table: string): Promise<T[]> {
-  try {
-    return await tryRemote(async () => {
-      const db = mustClient();
-      const { data, error } = await db.from(table).select('payload').order('updated_at', { ascending: false });
-      if (error) throw new Error(error.message);
-      return (data || []).map((r: { payload: T }) => r.payload);
-    });
-  } catch (e) {
-    if (!isRemoteUnreachable(e)) throw e;
-    const rows = await idbAll(table);
-    return rows
-      .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))
-      .map((r) => r.payload as T);
-  }
+  const db = mustClient();
+  const { data, error } = await db.from(table).select('payload').order('updated_at', { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data || []).map((r: { payload: T }) => r.payload);
 }
 
 async function upsertPayload(table: string, id: string, payload: object, extra: Record<string, unknown> = {}) {
-  const row = {
-    id,
-    payload,
-    updated_at: new Date().toISOString(),
-    ...extra,
-  };
-  try {
-    await tryRemote(async () => {
-      const db = mustClient();
-      const { error } = await db.from(table).upsert(row, { onConflict: 'id' });
-      if (error) throw new Error(error.message);
-      return true;
-    });
-  } catch (e) {
-    if (!isRemoteUnreachable(e)) throw e;
-    await idbUpsert(table, row);
-  }
+  const db = mustClient();
+  const { error } = await db.from(table).upsert(
+    {
+      id,
+      payload,
+      updated_at: new Date().toISOString(),
+      ...extra,
+    },
+    { onConflict: 'id' },
+  );
+  if (error) throw new Error(error.message);
 }
 
 export async function seedIfEmpty(): Promise<{ seeded: boolean; briefs: number; contributors: number; videos: number }> {
-  let count = 0;
-  try {
-    count = await tryRemote(async () => {
-      const db = mustClient();
-      const { count: n, error } = await db.from(T_BRIEF).select('id', { count: 'exact', head: true });
-      if (error) throw new Error(error.message);
-      return n || 0;
-    });
-  } catch (e) {
-    if (!isRemoteUnreachable(e)) throw e;
-    count = await idbCount(T_BRIEF);
-  }
-  if (count > 0) return { seeded: false, briefs: count, contributors: 0, videos: 0 };
+  const db = mustClient();
+  const { count, error } = await db.from(T_BRIEF).select('id', { count: 'exact', head: true });
+  if (error) throw new Error(error.message);
+  if ((count || 0) > 0) return { seeded: false, briefs: count || 0, contributors: 0, videos: 0 };
 
   for (const b of SEED_BRIEFS) {
     await upsertPayload(T_BRIEF, b.id, b, { buyer_id: b.buyerId, status: b.status, task_name: b.taskName });

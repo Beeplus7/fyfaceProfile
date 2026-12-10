@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-/** Apply supabase/os04.sql using DATABASE_URL. Does not print secrets. */
+/** Apply supabase/os04.sql using DATABASE_URL. Does not print secrets.
+ *  Cloud db.<ref>.supabase.co is NXDOMAIN — run via scripts/apply-os04-remote.sh
+ *  against VPS Postgres at 127.0.0.1:5432. */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -17,6 +19,11 @@ const env = Object.fromEntries(
     }),
 );
 const sql = readFileSync(join(root, 'supabase/os04.sql'), 'utf8');
+const databaseUrl = process.env.DATABASE_URL || env.DATABASE_URL;
+if (!databaseUrl) {
+  console.error('DATABASE_URL missing');
+  process.exit(1);
+}
 
 let Client;
 try {
@@ -26,7 +33,11 @@ try {
   process.exit(1);
 }
 
-const client = new Client({ connectionString: env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
+const client = new Client({
+  connectionString: databaseUrl,
+  ssl: local ? false : { rejectUnauthorized: false },
+});
 try {
   await client.connect();
   await client.query(sql);

@@ -10,8 +10,8 @@ export const supabase =
     ? createClient(url, anon, {
         auth: {
           persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true,
+          autoRefreshToken: false,
+          detectSessionInUrl: false,
         },
       })
     : null;
