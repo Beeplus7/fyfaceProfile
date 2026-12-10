@@ -97,6 +97,17 @@ PROFILES = {
             "MF-XXXX only. Does not pay or store legal proof."
         ),
     },
+    "os09": {
+        "url": "https://myfaceprofile.aikova.co.uk/dataset-store/os09",
+        "title": "MyFace OS 09 — Payments",
+        "og": "OS 09 — Escrow, cooling, eligible payout",
+        "mark": "os09",
+        "desc": (
+            "OS 09 is MyFace Payments. Buyer pays for a Delivered confirmed package. Funds sit in "
+            "escrow for 7 days, then eligible MF-XXXX payouts are released. Never guaranteed pay. "
+            "Does not store legal proof."
+        ),
+    },
 }
 cfg = PROFILES.get(PROFILE, PROFILES["mica"])
 URL = cfg["url"]
@@ -255,6 +266,16 @@ NOSCRIPT = {
         '<a href="/os08-ai-readable.html">/os08-ai-readable.html</a>. '
         'Live: <a href="/dataset-store/os08">/dataset-store/os08</a>. '
         'Signed link. Checksum confirm. OS 08 does not pay.</p>'
+        '</main></noscript>'
+    ),
+    "os09": (
+        '<noscript><main style="max-width:920px;margin:0 auto;padding:32px 20px;'
+        'font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF">'
+        '<h1>MyFace OS 09 — Payments</h1>'
+        '<p>JavaScript is required for the live payments floor. Full no-JS text: '
+        '<a href="/os09-ai-readable.html">/os09-ai-readable.html</a>. '
+        'Live: <a href="/dataset-store/os09">/dataset-store/os09</a>. '
+        'Escrow. Cooling. Eligible licensed hours only. Never guaranteed.</p>'
         '</main></noscript>'
     ),
 }

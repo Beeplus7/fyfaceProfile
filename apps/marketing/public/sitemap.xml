@@ -30,4 +30,6 @@
   <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/os07</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://myfaceprofile.aikova.co.uk/os08-ai-readable.html</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
   <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/os08</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://myfaceprofile.aikova.co.uk/os09-ai-readable.html</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/os09</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
 </urlset>

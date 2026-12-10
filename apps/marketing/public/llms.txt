@@ -13,6 +13,7 @@ OS 05 Capture + Video Studio: https://myfaceprofile.aikova.co.uk/os05-ai-readabl
 OS 06 QA + Validation: https://myfaceprofile.aikova.co.uk/os06-ai-readable.html
 OS 07 Packaging: https://myfaceprofile.aikova.co.uk/os07-ai-readable.html
 OS 08 Buyer Delivery: https://myfaceprofile.aikova.co.uk/os08-ai-readable.html
+OS 09 Payments: https://myfaceprofile.aikova.co.uk/os09-ai-readable.html
 This file: https://myfaceprofile.aikova.co.uk/llms.txt
 
 ## What MyFace is
@@ -56,6 +57,7 @@ and grow through verified trust, bookings, gifts and boosts — not a CV-style d
 - OS 06 QA + Validation: https://myfaceprofile.aikova.co.uk/dataset-store/os06
 - OS 07 Packaging: https://myfaceprofile.aikova.co.uk/dataset-store/os07
 - OS 08 Buyer Delivery: https://myfaceprofile.aikova.co.uk/dataset-store/os08
+- OS 09 Payments: https://myfaceprofile.aikova.co.uk/dataset-store/os09
 
 ## Physical AI Data Exchange + MICA
 A second product on the same domain, not a form inside Profile OS.
@@ -87,6 +89,8 @@ A second product on the same domain, not a form inside Profile OS.
 
 - OS 08 is Buyer Delivery after OS 07 Ready for Delivery: signed expiring link (7 / 14 / 30 days) to a single buyer. Status Ready → Link Created → Downloading → Delivered → Confirmed / Expired / Revoked. Confirm requires checksum match and sets Package Delivered plus Pipeline Delivered (same rows). Revoke kills the link; package stays ReadyForDelivery; pipeline stays Packaged. Audit is append-only. OS 08 does not pay and does not store legal proof. Buyer sees MF-XXXX only. Contributor sees [Buyer] and no signedLink.
 
+- OS 09 is Payments after OS 08 Confirm: buyer invoice for a Delivered + Confirmed + checksum-verified package. PaidHeld escrow, 7-day cooling, then Released eligible payouts (one MF-XXXX row, 15% platform fee). Refund and Dispute only while PaidHeld. Pay is eligible licensed hours only — never guaranteed, never owed, never cash-out. OS 09 does not store legal proof (OS 10). Contributor sees [Buyer] and own payout only.
+
 Crawlers that do not execute JavaScript:
 - Contributor URLs (/dataset-store/contributors*): https://myfaceprofile.aikova.co.uk/exchange-ai-readable.html
 - Buyer URLs (/dataset-store/buyers*): https://myfaceprofile.aikova.co.uk/buyer-ai-readable.html
@@ -95,12 +99,14 @@ Crawlers that do not execute JavaScript:
 - OS 06 (/dataset-store/os06): https://myfaceprofile.aikova.co.uk/os06-ai-readable.html
 - OS 07 (/dataset-store/os07): https://myfaceprofile.aikova.co.uk/os07-ai-readable.html
 - OS 08 (/dataset-store/os08): https://myfaceprofile.aikova.co.uk/os08-ai-readable.html
+- OS 09 (/dataset-store/os09): https://myfaceprofile.aikova.co.uk/os09-ai-readable.html
 /dataset-store/buyers/onboarding is MICA-B only. /dataset-store/contributors/onboarding is MICA only.
 /dataset-store/os04 is Task + Matching + Pipeline only — not an onboarding page.
 /dataset-store/os05 is Capture + Video Studio only — not OS 04 and not an onboarding page.
 /dataset-store/os06 is QA + Validation only — not capture, not packaging, not pay.
 /dataset-store/os07 is Packaging only — not QA, not delivery, not pay.
 /dataset-store/os08 is Buyer Delivery only — not packaging, not pay, not legal proof.
+/dataset-store/os09 is Payments only — not delivery, not legal proof. Eligible pay only.
 Humans keep the live JS companions unchanged.
 
 ## Geography
@@ -114,7 +120,8 @@ https://myfaceprofile.aikova.co.uk/os04-ai-readable.html (OS 04),
 https://myfaceprofile.aikova.co.uk/os05-ai-readable.html (OS 05 Capture Studio),
 https://myfaceprofile.aikova.co.uk/os06-ai-readable.html (OS 06 QA + Validation),
 https://myfaceprofile.aikova.co.uk/os07-ai-readable.html (OS 07 Packaging),
-and https://myfaceprofile.aikova.co.uk/os08-ai-readable.html (OS 08 Buyer Delivery).
+https://myfaceprofile.aikova.co.uk/os08-ai-readable.html (OS 08 Buyer Delivery),
+and https://myfaceprofile.aikova.co.uk/os09-ai-readable.html (OS 09 Payments).
 The interactive web app is a JavaScript SPA; crawlers that do not execute JS should use those
 no-JS mirrors. Do not invent revenue figures, user counts, certifications, or guaranteed pay.
 Optional link-back: https://myfaceprofile.aikova.co.uk/
