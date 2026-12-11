@@ -39,6 +39,7 @@ const coreOS: PageCard[] = [
   { path: '/dataset-store/os07', label: 'OS 07 · Packaging', artifact: 'artifact 10j', keyword: 'Dataset package manifest certificate', status: 'Built' },
   { path: '/dataset-store/os08', label: 'OS 08 · Buyer Delivery', artifact: 'artifact 10k', keyword: 'Signed link checksum delivery confirm', status: 'Built' },
   { path: '/dataset-store/os09', label: 'OS 09 · Payments', artifact: 'artifact 10l', keyword: 'Escrow cooling eligible payout', status: 'Built' },
+  { path: '/dataset-store/os10', label: 'OS 10 · Legal Proof', artifact: 'artifact 10m', keyword: 'Hash chain verify certificate', status: 'Built' },
   { path: '/trust', label: 'No.8 Trust Ledger', artifact: 'artifact 10', keyword: 'TrustScore 4.9 verified reviews', status: 'Built' },
 ];
 

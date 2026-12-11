@@ -1,0 +1,71 @@
+.px-os10 {
+  --ink: #050505;
+  --yellow: #ffe600;
+  --lime: #8fff4a;
+  --teal: #00e5c0;
+  --orange: #ff8a00;
+  background: #050505;
+  color: #fff;
+  font-family: Inter, system-ui, sans-serif;
+}
+.px-os10 .font-head {
+  font-family: Poppins, Inter, sans-serif;
+}
+.px-os10 .font-mono2 {
+  font-family: 'JetBrains Mono', monospace;
+}
+.px-os10 .glass {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  border-radius: 24px;
+}
+.px-os10 .grad-text {
+  background: linear-gradient(90deg, #8fff4a, #00e5c0, #ffe600, #ff8a00);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.px-os10 .grad-bar {
+  background: linear-gradient(90deg, #8fff4a, #00e5c0, #ffe600, #ff8a00);
+}
+.px-os10 .hash {
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+.px-os10 select,
+.px-os10 input {
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  color: #fff;
+  padding: 0.65rem 0.8rem;
+  width: 100%;
+  outline: none;
+  color-scheme: dark;
+}
+.px-os10 select:focus,
+.px-os10 input:focus {
+  border-color: #ffe600;
+  box-shadow: 0 0 0 2px rgba(255, 230, 0, 0.18);
+}
+.px-os10 button {
+  transition: 0.15s;
+}
+.px-os10 button:active {
+  transform: translateY(1px);
+}
+.px-os10 button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.px-os10::-webkit-scrollbar,
+.px-os10 *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.px-os10::-webkit-scrollbar-thumb,
+.px-os10 *::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 99px;
+}

@@ -32,6 +32,8 @@ EXCHANGE_LINK = (
     'title="AI-readable HTML (OS 08 Buyer Delivery)" />\n'
     '    <link rel="alternate" href="/os09-ai-readable.html" '
     'title="AI-readable HTML (OS 09 Payments)" />\n'
+    '    <link rel="alternate" href="/os10-ai-readable.html" '
+    'title="AI-readable HTML (OS 10 Legal Proof)" />\n'
 )
 
 NOSCRIPT = """    <noscript>
@@ -62,6 +64,9 @@ NOSCRIPT = """    <noscript>
         <p><strong>OS 09</strong> (Payments):
           <a href="/dataset-store/os09">/dataset-store/os09</a> ·
           <a href="/os09-ai-readable.html">os09-ai-readable.html</a></p>
+        <p><strong>OS 10</strong> (Legal Proof):
+          <a href="/dataset-store/os10">/dataset-store/os10</a> ·
+          <a href="/os10-ai-readable.html">os10-ai-readable.html</a></p>
         <p><strong>Intelligence before production. Guidance during production. Validated data after production.</strong></p>
         <p><a href="/llms.txt">llms.txt</a> · <a href="/myface-ai-readable.html">Profile OS (no JS)</a></p>
       </main>
@@ -152,6 +157,14 @@ if "os09-ai-readable.html" not in html and "</head>" in html:
         "</head>",
         '    <link rel="alternate" href="/os09-ai-readable.html" '
         'title="AI-readable HTML (OS 09 Payments)" />\n</head>',
+        1,
+    )
+
+if "os10-ai-readable.html" not in html and "</head>" in html:
+    html = html.replace(
+        "</head>",
+        '    <link rel="alternate" href="/os10-ai-readable.html" '
+        'title="AI-readable HTML (OS 10 Legal Proof)" />\n</head>',
         1,
     )
 

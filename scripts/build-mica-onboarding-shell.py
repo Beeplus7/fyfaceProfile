@@ -108,6 +108,16 @@ PROFILES = {
             "Does not store legal proof."
         ),
     },
+    "os10": {
+        "url": "https://myfaceprofile.aikova.co.uk/dataset-store/os10",
+        "title": "MyFace OS 10 — Legal Proof",
+        "og": "OS 10 — Hash chain, verify, certificate",
+        "mark": "os10",
+        "desc": (
+            "OS 10 is MyFace Legal Proof. Hash chain of consent, capture, QA, package, delivery and "
+            "payment. MF-XXXX only. Evidence record, not a court guarantee. Does not move money."
+        ),
+    },
 }
 cfg = PROFILES.get(PROFILE, PROFILES["mica"])
 URL = cfg["url"]
@@ -276,6 +286,16 @@ NOSCRIPT = {
         '<a href="/os09-ai-readable.html">/os09-ai-readable.html</a>. '
         'Live: <a href="/dataset-store/os09">/dataset-store/os09</a>. '
         'Escrow. Cooling. Eligible licensed hours only. Never guaranteed.</p>'
+        '</main></noscript>'
+    ),
+    "os10": (
+        '<noscript><main style="max-width:920px;margin:0 auto;padding:32px 20px;'
+        'font-family:system-ui,sans-serif;background:#050505;color:#E8ECEF">'
+        '<h1>MyFace OS 10 — Legal Proof</h1>'
+        '<p>JavaScript is required for the live proof floor. Full no-JS text: '
+        '<a href="/os10-ai-readable.html">/os10-ai-readable.html</a>. '
+        'Live: <a href="/dataset-store/os10">/dataset-store/os10</a>. '
+        'Hash chain. Verify. Evidence record, not a court guarantee.</p>'
         '</main></noscript>'
     ),
 }

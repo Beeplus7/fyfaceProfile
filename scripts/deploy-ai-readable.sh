@@ -30,6 +30,7 @@ echo "==> Uploading AI-readable static files"
   "$PUB/os07-ai-readable.html" \
   "$PUB/os08-ai-readable.html" \
   "$PUB/os09-ai-readable.html" \
+  "$PUB/os10-ai-readable.html" \
   "$PUB/llms.txt" \
   "$PUB/robots.txt" \
   "$PUB/sitemap.xml" \
@@ -84,6 +85,11 @@ python3 /tmp/build-mica-onboarding-shell.py \\
   '${REMOTE}/os09-ai-readable.html' \\
   '${REMOTE}/os09-shell.html' \\
   os09
+python3 /tmp/build-mica-onboarding-shell.py \\
+  '${REMOTE}/index.html' \\
+  '${REMOTE}/os10-ai-readable.html' \\
+  '${REMOTE}/os10-shell.html' \\
+  os10
 EOF
 
 echo "==> Installing nginx bot → AI-readable routes"

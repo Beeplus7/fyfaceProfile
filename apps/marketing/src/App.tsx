@@ -42,6 +42,7 @@ import Os06Page from './pages/dataset-store/os06/Os06Page';
 import Os07Page from './pages/dataset-store/os07/Os07Page';
 import Os08Page from './pages/dataset-store/os08/Os08Page';
 import Os09Page from './pages/dataset-store/os09/Os09Page';
+import Os10Page from './pages/dataset-store/os10/Os10Page';
 import GoLiveExpenditurePage from './pages/GoLiveExpenditurePage';
 import RevenueModelPage from './pages/RevenueModelPage';
 import SitemapPage from './pages/SitemapPage';
@@ -128,6 +129,7 @@ export default function App() {
           <Route path="dataset-store/os07" element={<Os07Page />} />
           <Route path="dataset-store/os08" element={<Os08Page />} />
           <Route path="dataset-store/os09" element={<Os09Page />} />
+          <Route path="dataset-store/os10" element={<Os10Page />} />
           <Route path="portal" element={<Navigate to="/dataset-store/portal" replace />} />
           <Route path="b2b-dataset-store" element={<Navigate to="/dataset-store" replace />} />
 
