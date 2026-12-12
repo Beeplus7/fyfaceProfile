@@ -64,13 +64,13 @@ export default function MarketingHeader() {
             Oldham → Lagos → Nairobi
           </div>
           <Link
-            to="/login"
+            to="/dataset-store/login"
             className="hidden sm:inline-flex text-[13px] font-semibold text-[#5B6470] hover:text-[#0A1931]"
           >
             Log in
           </Link>
           <Link
-            to="/signup"
+            to="/dataset-store/signup"
             className="group relative inline-flex items-center justify-center h-9 px-5 rounded-full bg-[#FFC300] text-[#0A1931] text-[13.5px] font-extrabold tracking-[-0.01em] shadow-[0_8px_20px_rgba(255,195,0,0.35)] hover:brightness-[1.03] transition-all"
           >
             <span className="relative z-10 flex items-center gap-1.5">

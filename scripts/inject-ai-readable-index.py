@@ -34,6 +34,8 @@ EXCHANGE_LINK = (
     'title="AI-readable HTML (OS 09 Payments)" />\n'
     '    <link rel="alternate" href="/os10-ai-readable.html" '
     'title="AI-readable HTML (OS 10 Legal Proof)" />\n'
+    '    <link rel="alternate" href="/uprm-ai-readable.html" '
+    'title="AI-readable HTML (UPRM Tailored 10 OS)" />\n'
 )
 
 NOSCRIPT = """    <noscript>
@@ -67,6 +69,9 @@ NOSCRIPT = """    <noscript>
         <p><strong>OS 10</strong> (Legal Proof):
           <a href="/dataset-store/os10">/dataset-store/os10</a> ·
           <a href="/os10-ai-readable.html">os10-ai-readable.html</a></p>
+        <p><strong>UPRM</strong> (Tailored 10 OS):
+          <a href="/dataset-store/uprm">/dataset-store/uprm</a> ·
+          <a href="/uprm-ai-readable.html">uprm-ai-readable.html</a></p>
         <p><strong>Intelligence before production. Guidance during production. Validated data after production.</strong></p>
         <p><a href="/llms.txt">llms.txt</a> · <a href="/myface-ai-readable.html">Profile OS (no JS)</a></p>
       </main>
@@ -165,6 +170,14 @@ if "os10-ai-readable.html" not in html and "</head>" in html:
         "</head>",
         '    <link rel="alternate" href="/os10-ai-readable.html" '
         'title="AI-readable HTML (OS 10 Legal Proof)" />\n</head>',
+        1,
+    )
+
+if "uprm-ai-readable.html" not in html and "</head>" in html:
+    html = html.replace(
+        "</head>",
+        '    <link rel="alternate" href="/uprm-ai-readable.html" '
+        'title="AI-readable HTML (UPRM Tailored 10 OS)" />\n</head>',
         1,
     )
 

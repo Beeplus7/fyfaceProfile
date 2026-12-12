@@ -11,7 +11,6 @@ import {
   issueSignedLink,
   recordDownloadInDb,
   revokeDeliveryInDb,
-  seedIfEmpty as seedDb,
   verifyChecksumInDb,
   type BuyerDelivery,
   type DeliveryAudit,
@@ -162,8 +161,6 @@ export default function Os08Page(){
   useEffect(()=>{
     (async()=>{
       try{
-        const seed = await seedDb();
-        if (seed.seeded) setSeedResult(`Seeded ${seed.deliveries} deliveries.`);
         const rows = await reloadRecords();
         if (rows[0]) setSelectedId(rows[0].deliveryId);
         setApiDown(false);

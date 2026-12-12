@@ -11,7 +11,6 @@ import {
   payInvoiceInDb,
   refundPaymentInDb,
   releasePayoutInDb,
-  seedIfEmpty as seedDb,
   type BuyerPayment,
   type ContributorPayout,
   type PaymentAudit,
@@ -147,8 +146,6 @@ export default function Os09Page() {
   useEffect(() => {
     (async () => {
       try {
-        const seed = await seedDb();
-        if (seed.seeded) setNotice(`Seeded ${seed.payments} payments.`);
         await reloadRecords();
         setApiDown(false);
       } catch (e) {

@@ -25,7 +25,6 @@ import B2BDatasetStorePage from './pages/B2BDatasetStorePage';
 import BuyersLandingPage from './pages/dataset-store/BuyersLandingPage';
 import ContributorsLandingPage from './pages/dataset-store/ContributorsLandingPage';
 import PortalPage from './pages/dataset-store/portal/PortalPage';
-import PortalAuthPage from './pages/dataset-store/portal/PortalAuthPage';
 import PortalOnboardingPage from './pages/dataset-store/portal/PortalOnboardingPage';
 import PortalRoomPage from './pages/dataset-store/portal/PortalRoomPage';
 import MicaOnboardingPage from './pages/dataset-store/mica/MicaOnboardingPage';
@@ -43,6 +42,11 @@ import Os07Page from './pages/dataset-store/os07/Os07Page';
 import Os08Page from './pages/dataset-store/os08/Os08Page';
 import Os09Page from './pages/dataset-store/os09/Os09Page';
 import Os10Page from './pages/dataset-store/os10/Os10Page';
+import UprmPage from './pages/dataset-store/uprm/UprmPage';
+import UprmBannerPage from './pages/dataset-store/uprm/UprmBannerPage';
+import OsHubRedirect from './pages/dataset-store/uprm/OsHubRedirect';
+import ProductionLayout from './pages/dataset-store/uprm/ProductionLayout';
+import DatasetAuthPage from './pages/dataset-store/DatasetAuthPage';
 import GoLiveExpenditurePage from './pages/GoLiveExpenditurePage';
 import RevenueModelPage from './pages/RevenueModelPage';
 import SitemapPage from './pages/SitemapPage';
@@ -103,8 +107,11 @@ export default function App() {
           <Route path="dataset-store/buyers" element={<BuyersLandingPage />} />
           <Route path="dataset-store/contributors" element={<ContributorsLandingPage />} />
           <Route path="dataset-store/portal" element={<PortalPage />} />
-          <Route path="dataset-store/portal/signin" element={<PortalAuthPage mode="signin" />} />
-          <Route path="dataset-store/portal/signup" element={<PortalAuthPage mode="signup" />} />
+          <Route path="dataset-store/portal/signin" element={<Navigate to="/dataset-store/login" replace />} />
+          <Route path="dataset-store/portal/signup" element={<Navigate to="/dataset-store/signup" replace />} />
+          <Route path="dataset-store/login" element={<DatasetAuthPage mode="login" />} />
+          <Route path="dataset-store/signup" element={<DatasetAuthPage mode="signup" />} />
+          <Route path="dataset-store/reset" element={<DatasetAuthPage mode="reset" />} />
           <Route path="dataset-store/portal/onboarding" element={<PortalOnboardingPage />} />
           <Route path="dataset-store/portal/demand" element={<PortalRoomPage side="demand" />} />
           <Route path="dataset-store/portal/supply" element={<PortalRoomPage side="supply" />} />
@@ -123,13 +130,24 @@ export default function App() {
           <Route path="dataset-store/mica-b/admin" element={<MicaBAdminPage />} />
           <Route path="dataset-store/mica-b/passport" element={<Navigate to="/dataset-store/buyers/passport" replace />} />
           <Route path="dataset-store/mica-b/uprm" element={<Navigate to="/dataset-store/buyers/uprm" replace />} />
-          <Route path="dataset-store/os04" element={<Os04Page />} />
-          <Route path="dataset-store/os05" element={<Os05Page />} />
-          <Route path="dataset-store/os06" element={<Os06Page />} />
-          <Route path="dataset-store/os07" element={<Os07Page />} />
-          <Route path="dataset-store/os08" element={<Os08Page />} />
-          <Route path="dataset-store/os09" element={<Os09Page />} />
-          <Route path="dataset-store/os10" element={<Os10Page />} />
+          <Route path="dataset-store/uprm/onboarding-complete" element={<UprmBannerPage />} />
+          <Route element={<ProductionLayout />}>
+            <Route path="dataset-store/uprm" element={<UprmPage />} />
+            <Route path="dataset-store/os01" element={<OsHubRedirect n="01" />} />
+            <Route path="dataset-store/os02" element={<OsHubRedirect n="02" />} />
+            <Route path="dataset-store/os03" element={<OsHubRedirect n="03" />} />
+            <Route path="dataset-store/os04" element={<Os04Page />} />
+            <Route path="dataset-store/os05" element={<Os05Page />} />
+            <Route path="dataset-store/os06" element={<Os06Page />} />
+            <Route path="dataset-store/os07" element={<Os07Page />} />
+            <Route path="dataset-store/os08" element={<Os08Page />} />
+            <Route path="dataset-store/os09" element={<Os09Page />} />
+            <Route path="dataset-store/os10" element={<Os10Page />} />
+          </Route>
+          <Route path="dataset-store/capture-guide" element={<Navigate to="/video-to-cash" replace />} />
+          <Route path="dataset-store/revenue-model" element={<Navigate to="/revenue-model" replace />} />
+          <Route path="dataset-store/go-live" element={<Navigate to="/go-live-expenditure" replace />} />
+          <Route path="dataset-store/pricing" element={<Navigate to="/pricing" replace />} />
           <Route path="portal" element={<Navigate to="/dataset-store/portal" replace />} />
           <Route path="b2b-dataset-store" element={<Navigate to="/dataset-store" replace />} />
 
@@ -139,8 +157,8 @@ export default function App() {
             <Route path="how-it-works" element={<HowItWorksPage />} />
             <Route path="work-os" element={<WorkOsPage />} />
             <Route path="live-workshop" element={<LiveWorkshopPage />} />
-            <Route path="uprm" element={<LiveWorkshopPage />} />
-            <Route path="uprm-command" element={<Navigate to="/app/dashboard" replace />} />
+            <Route path="uprm" element={<Navigate to="/dataset-store/uprm" replace />} />
+            <Route path="uprm-command" element={<Navigate to="/dataset-store/uprm" replace />} />
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="projects/:id" element={<ProjectDetailPage />} />
             <Route path="pricing" element={<PricingPage />} />

@@ -12,7 +12,6 @@ import {
   issueCertificateInDb,
   revokeCertificateInDb,
   revokeProofInDb,
-  seedIfEmpty as seedDb,
   verifyChainInDb,
 } from '../../../lib/os10/db';
 import { hashProof, linkedTypeFor, manifestChecksumOf, codesOf } from '../../../lib/os10/proof';
@@ -137,8 +136,6 @@ export default function Os10Page() {
   useEffect(() => {
     (async () => {
       try {
-        const seed = await seedDb();
-        if (seed.seeded) setSeedResult({ saved: seed.proofs, remaining: 0, error: null, reloadError: null });
         const list = await reloadRecords();
         if (list[0]) setSelectedId(list[list.length - 1]?.proofId || list[0].proofId);
         setApiError(null);

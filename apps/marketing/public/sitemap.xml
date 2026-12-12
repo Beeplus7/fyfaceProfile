@@ -34,4 +34,7 @@
   <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/os09</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://myfaceprofile.aikova.co.uk/os10-ai-readable.html</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
   <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/os10</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://myfaceprofile.aikova.co.uk/uprm-ai-readable.html</loc><changefreq>weekly</changefreq><priority>0.95</priority></url>
+  <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/uprm</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://myfaceprofile.aikova.co.uk/dataset-store/uprm/onboarding-complete</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>

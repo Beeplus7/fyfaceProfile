@@ -30,7 +30,6 @@ import {
   listSessions,
   persistProgress,
   runUpload,
-  seedIfEmpty,
   updateStudioSession,
 } from '../../../lib/os05/db';
 import { checkSpec, getSessionForBuyer, trimVideo, validateChecks } from '../../../lib/os05/studio';
@@ -151,7 +150,6 @@ export default function Os05Page() {
 
   async function reloadRecords() {
     try {
-      await seedIfEmpty();
       const [b, c, v, s] = await Promise.all([getTaskBriefs(), getContributorTags(), getPipeline(), listSessions()]);
       setBriefsRaw(b);
       setContribsRaw(c);

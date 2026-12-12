@@ -1,0 +1,87 @@
+import { supabase } from '../supabase';
+import { loadOnboardingMemory } from '../uprm/db';
+import type { OnboardingMemory } from '../uprm/schema';
+import { inferProdRole, type ProdRole, type ProdSession } from './session';
+
+export type AuthResult =
+  | { ok: true; session: ProdSession; memory: OnboardingMemory | null; complete: boolean }
+  | { ok: false; error: string };
+
+async function lookupMica(code: string, role: ProdRole): Promise<OnboardingMemory | null> {
+  const memRole = role === 'admin' ? 'contributor' : role;
+  return loadOnboardingMemory(code, memRole);
+}
+
+export async function loginWithCode(code: string, role: ProdRole): Promise<AuthResult> {
+  const trimmed = code.trim();
+  if (!trimmed) return { ok: false, error: 'Enter your MF-XXXX or BUY-XXXX code.' };
+  try {
+    const actual = inferProdRole(trimmed, role);
+    const memory = await lookupMica(trimmed, actual);
+    return {
+      ok: true,
+      session: { role: actual, code: trimmed, displayName: memory?.displayName || '' },
+      memory,
+      complete: Boolean(memory?.complete),
+    };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Could not reach Postgres REST.' };
+  }
+}
+
+export async function loginWithPassword(email: string, password: string, role: ProdRole): Promise<AuthResult> {
+  if (!supabase) return { ok: false, error: 'Postgres REST is not configured.' };
+  const { data, error } = await supabase.rpc('mf_login', { p_email: email.trim().toLowerCase(), p_password: password });
+  if (error) {
+    if (/does not exist|404|42883/i.test(error.message)) {
+      return { ok: false, error: 'Password login is not applied on this VPS yet. Use your MF-XXXX / BUY-XXXX code, or resume onboarding.' };
+    }
+    return { ok: false, error: error.message };
+  }
+  const row = data as { code?: string; role?: string; display_name?: string } | null;
+  const code = row?.code || '';
+  if (!code) return { ok: false, error: 'No production code on this account. Start onboarding.' };
+  const actual = inferProdRole(code, (row?.role as ProdRole) || role);
+  const memory = await lookupMica(code, actual).catch(() => null);
+  return {
+    ok: true,
+    session: { role: actual, code, displayName: memory?.displayName || row?.display_name || '' },
+    memory,
+    complete: Boolean(memory?.complete),
+  };
+}
+
+export async function signupAccount(email: string, password: string, role: ProdRole): Promise<AuthResult> {
+  if (!supabase) return { ok: false, error: 'Postgres REST is not configured.' };
+  if (!email.trim() || password.length < 8) return { ok: false, error: 'Email and a password of at least 8 characters are required.' };
+  const { data, error } = await supabase.rpc('mf_signup', {
+    p_email: email.trim().toLowerCase(),
+    p_password: password,
+    p_role: role === 'admin' ? 'contributor' : role,
+  });
+  if (error) {
+    if (/does not exist|404|42883/i.test(error.message)) {
+      return { ok: false, error: 'Sign-up is onboarding. Continue without a password table — start the companion now.' };
+    }
+    return { ok: false, error: error.message };
+  }
+  const row = data as { code?: string } | null;
+  return {
+    ok: true,
+    session: { role, code: row?.code || '', displayName: '' },
+    memory: null,
+    complete: false,
+  };
+}
+
+export async function requestPasswordReset(email: string): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: false, error: 'Postgres REST is not configured.' };
+  const { error } = await supabase.rpc('mf_request_reset', { p_email: email.trim().toLowerCase() });
+  if (error) {
+    if (/does not exist|404|42883/i.test(error.message)) {
+      return { ok: false, error: 'Password reset RPC is not on this VPS yet. Use onboarding resume with your code.' };
+    }
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
+}

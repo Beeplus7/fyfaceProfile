@@ -1,7 +1,7 @@
 /** Wired from Downloads/Myface+Os+06+Qa.tar.gz App.tsx — UI kept, records API → VPS Postgres. */
 import React, { useEffect, useMemo, useState } from "react";
 import { Search, ShieldCheck, ShieldAlert, Play, CheckCircle2, XCircle, RotateCcw, ChevronDown, ChevronUp, Eye, Lock, ArrowRight, Clock3, FileCheck2, AlertTriangle, Sparkles, PackageCheck } from "lucide-react";
-import { applyDecision, getQAQueue, saveHumanQA, seedIfEmpty as seedDb, sendToBuyerQA, updateQAReview } from "../../../lib/os06/db";
+import { applyDecision, getQAQueue, saveHumanQA, sendToBuyerQA, updateQAReview } from "../../../lib/os06/db";
 import { timeInQa, type QaReview as SchemaReview } from "../../../lib/os06/schema";
 import "./os06.css";
 
@@ -123,11 +123,7 @@ export default function Os06Page(){
   async function seedIfEmpty(){
     setLoading(true); setResult(null);
     try{
-      const seeded = await seedDb();
       const list = await reloadRecords();
-      if(seeded.seeded){
-        setResult({saved:seeded.reviews,remaining:0,error:null,reloadError:null});
-      }
       void list;
       setApiAvailable(true);
     }catch(e){

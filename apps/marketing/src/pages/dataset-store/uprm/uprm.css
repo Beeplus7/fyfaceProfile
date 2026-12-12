@@ -1,0 +1,78 @@
+.px-uprm {
+  --bg: #0b0b1e;
+  --bg2: #1a0b2e;
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-strong: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #f6f3ff;
+  --muted: #b9b0d6;
+  --muted2: #8e86ad;
+  --green: #8fff4a;
+  --teal: #00e5c0;
+  --yellow: #ffe600;
+  --orange: #ff8a00;
+  --purple: #8b5cf6;
+  background: linear-gradient(180deg, #0b0b1e 0%, #1a0b2e 55%, #120826 100%);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+}
+.px-uprm .font-head {
+  font-family: Poppins, Inter, sans-serif;
+}
+.px-uprm .glass {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  border-radius: 24px;
+}
+.px-uprm .glass-strong {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+}
+.px-uprm .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.px-uprm .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+  flex: none;
+}
+.px-uprm .grad-text {
+  background: linear-gradient(90deg, #8fff4a, #00e5c0, #8b5cf6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.px-uprm-confetti {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.px-uprm-confetti i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.85;
+  animation: uprm-fall 2.8s linear infinite;
+}
+@keyframes uprm-fall {
+  to {
+    transform: translateY(110vh) rotate(240deg);
+    opacity: 0;
+  }
+}

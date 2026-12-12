@@ -101,7 +101,7 @@ export default function ExchangeHeader({
           </button>
           ) : null}
           <Link
-            to="/dataset-store/portal/signin"
+            to={buyers ? '/dataset-store/login?role=buyer' : '/dataset-store/login?role=contributor'}
             className="hidden rounded-full border border-white/20 px-4 py-2 text-[13px] font-semibold text-white sm:inline-flex"
           >
             Sign In
@@ -109,14 +109,14 @@ export default function ExchangeHeader({
           <Link
             to={
               buyers
-                ? '/dataset-store/portal/signup?side=demand'
+                ? '/dataset-store/buyers/onboarding'
                 : contributors
-                  ? '/dataset-store/portal/signup?side=supply'
-                  : '/dataset-store/portal'
+                  ? '/dataset-store/contributors/onboarding'
+                  : '/dataset-store/signup'
             }
             className="hidden rounded-full bg-[#FFE500] px-4 py-2 text-[13px] font-extrabold text-black sm:inline-flex"
           >
-            {buyers ? 'Open Demand →' : contributors ? 'Open Supply →' : 'Open portal →'}
+            {buyers ? 'Open Demand →' : contributors ? 'Open Supply →' : 'Start onboarding →'}
           </Link>
           <button
             type="button"

@@ -10,7 +10,6 @@ import {
   markReadyForDelivery,
   removeVideoFromPackage,
   sealPackage as sealPackageDb,
-  seedIfEmpty as seedDb,
   validatePackageInDb,
 } from '../../../lib/os07/db';
 import type { DatasetPackage, PackagedQueueItem } from '../../../lib/os07/schema';
@@ -95,7 +94,6 @@ export default function Os07Page(){
 
   useEffect(()=>{ (async()=>{
     try{
-      await seedDb();
       await reload('Admin');
       setApiNote('');
     }catch(e){

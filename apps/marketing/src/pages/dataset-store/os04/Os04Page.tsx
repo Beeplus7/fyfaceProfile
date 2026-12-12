@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
   Plus,
@@ -38,6 +38,7 @@ import './os04.css';
 const STAGES = [...PIPELINE_UI];
 
 export default function Os04Page() {
+  const [sp] = useSearchParams();
   const [tab, setTab] = useState('overview');
   const [briefsRaw, setBriefsRaw] = useState<TaskBrief[]>([]);
   const [contribsRaw, setContribsRaw] = useState<Os04Contributor[]>([]);
@@ -55,7 +56,8 @@ export default function Os04Page() {
   const [search, setSearch] = useState('');
   const [skillFilter, setSkillFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
-  const [viewMode, setViewMode] = useState<'buyer' | 'contributor'>('buyer');
+  const roleFromUrl = sp.get('role') === 'contributor' ? 'contributor' : 'buyer';
+  const [viewMode, setViewMode] = useState<'buyer' | 'contributor'>(roleFromUrl);
   const [rejectFor, setRejectFor] = useState('');
   const [rejectReason, setRejectReason] = useState('Hands not visible at 01:23');
   const [notice, setNotice] = useState('');
@@ -94,7 +96,6 @@ export default function Os04Page() {
   useEffect(() => {
     (async () => {
       try {
-        await seedIfEmpty();
         await reloadRecords();
       } catch (e: unknown) {
         setApiError(e instanceof Error ? e.message : 'Records unavailable — apply supabase/os04.sql then reload.');

@@ -118,6 +118,16 @@ PROFILES = {
             "payment. MF-XXXX only. Evidence record, not a court guarantee. Does not move money."
         ),
     },
+    "uprm": {
+        "url": "https://myfaceprofile.aikova.co.uk/dataset-store/uprm",
+        "title": "MyFace UPRM — Tailored 10 OS",
+        "og": "UPRM — Memory-fed production workspace",
+        "mark": "uprm",
+        "desc": (
+            "UPRM is the MyFace production command centre after onboarding. Ten OS cards, eligible "
+            "MFC wallet, tasks and timeline. Never guaranteed pay. Codes only in shared views."
+        ),
+    },
 }
 cfg = PROFILES.get(PROFILE, PROFILES["mica"])
 URL = cfg["url"]
@@ -296,6 +306,16 @@ NOSCRIPT = {
         '<a href="/os10-ai-readable.html">/os10-ai-readable.html</a>. '
         'Live: <a href="/dataset-store/os10">/dataset-store/os10</a>. '
         'Hash chain. Verify. Evidence record, not a court guarantee.</p>'
+        '</main></noscript>'
+    ),
+    "uprm": (
+        '<noscript><main style="max-width:920px;margin:0 auto;padding:32px 20px;'
+        'font-family:system-ui,sans-serif;background:#0B0B1E;color:#F6F3FF">'
+        '<h1>MyFace UPRM — Tailored 10 OS</h1>'
+        '<p>JavaScript is required for the live UPRM. Full no-JS text: '
+        '<a href="/uprm-ai-readable.html">/uprm-ai-readable.html</a>. '
+        'Live: <a href="/dataset-store/uprm">/dataset-store/uprm</a>. '
+        'Memory feeds UPRM. Eligible spend credits only. Never guaranteed pay.</p>'
         '</main></noscript>'
     ),
 }
