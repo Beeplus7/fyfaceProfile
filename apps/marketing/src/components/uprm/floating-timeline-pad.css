@@ -1,0 +1,46 @@
+.mf-journey-pad {
+  --mf-pad-bg: #07182b;
+  --mf-pad-bg-2: #0a2238;
+  --mf-pad-surface: #0e2a42;
+  --mf-pad-surface-2: #12334e;
+  --mf-pad-ink: #f2f8f7;
+  --mf-pad-muted: #a9c4c9;
+  --mf-pad-teal: #14b8a6;
+  --mf-pad-green: #22c55e;
+  --mf-pad-amber: #f5b942;
+  --mf-pad-line: rgba(169, 196, 201, 0.22);
+  --mf-pad-radius: 20px;
+}
+
+.mf-journey-pad .rise-in {
+  animation: mf-pad-rise 0.28s ease-out both;
+}
+@keyframes mf-pad-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mf-journey-pad .pulse-now {
+  animation: mf-pad-pulse 1.8s ease-out infinite;
+}
+@keyframes mf-pad-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(20, 184, 166, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
+  }
+}
+
+.mf-journey-pad .vertical-tab {
+  writing-mode: vertical-rl;
+}

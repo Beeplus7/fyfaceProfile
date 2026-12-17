@@ -4,8 +4,11 @@ import { generateTags, readinessScore, runMatching } from './matching';
 import { getVideoForAdmin, getVideoForBuyer, getVideoForContributor, transitionVideo, viewFor } from './pipeline';
 import { SEED_BRIEFS, SEED_CONTRIBUTORS, SEED_VIDEOS } from './seed';
 import {
+  emptyQaBreakdown,
   fromUiStatus,
   normalizeEnv,
+  projectRefFor,
+  readProjectRef,
   toUiStatus,
   validateTaskBrief,
   type Actor,
@@ -231,6 +234,79 @@ export async function syncBuyerRequestFromMemory(m: BuyerMemory): Promise<TaskBr
     return merged;
   }
   return (await createTaskBrief(brief)).brief;
+}
+
+export async function createContributorPipelineVideo(
+  brief: TaskBrief,
+  c: Os04Contributor,
+  status: PipelineStatus = 'Matched',
+): Promise<PipelineVideo> {
+  const now = new Date().toISOString();
+  const videoId = `VID-${Math.floor(1000 + Math.random() * 9000)}`;
+  const vid: PipelineVideo = {
+    id: crypto.randomUUID(),
+    videoId,
+    taskId: brief.id,
+    taskName: brief.taskName,
+    contributorId: c.id,
+    contributorCode: c.contributorCode,
+    contributorLevel: c.level,
+    status,
+    qaScore: null,
+    qaBreakdown: emptyQaBreakdown(),
+    mandatoryGates: {
+      privacy: 'Pending',
+      safety: 'Pending',
+      integrity: 'Pending',
+      commercialPermissions: 'Pending',
+    },
+    buyerDecision: 'Pending',
+    rejectReason: '',
+    reshootTodo: '',
+    version: 1,
+    fileUrl: '',
+    metadataJson: {
+      taskId: brief.id,
+      projectRef: projectRefFor(brief.id, videoId),
+      deployedBy: 'main-system-admin',
+    },
+    consentProof: `${c.legal.licenceVersion} · ${c.contributorCode}`,
+    licenceCertificate: '',
+    createdAt: now,
+    updatedAt: now,
+  };
+  await upsertPayload(T_VIDEO, vid.id, vid, {
+    video_id: vid.videoId,
+    task_id: vid.taskId,
+    contributor_id: vid.contributorId,
+    status: vid.status,
+  });
+  return vid;
+}
+
+export async function patchPipelineVideo(
+  id: string,
+  patch: Partial<Pick<PipelineVideo, 'metadataJson' | 'taskName' | 'fileUrl'>>,
+): Promise<PipelineVideo> {
+  const rows = await getPipeline();
+  const video = rows.find((v) => v.id === id || v.videoId === id);
+  if (!video) throw new Error(`Unknown video ${id}`);
+  const next = {
+    ...video,
+    ...patch,
+    metadataJson: { ...video.metadataJson, ...patch.metadataJson },
+    updatedAt: new Date().toISOString(),
+  };
+  if (!next.metadataJson.projectRef) {
+    next.metadataJson = { ...next.metadataJson, projectRef: readProjectRef(next) };
+  }
+  await upsertPayload(T_VIDEO, next.id, next, {
+    video_id: next.videoId,
+    task_id: next.taskId,
+    contributor_id: next.contributorId,
+    status: next.status,
+  });
+  return next;
 }
 
 export async function updatePipelineVideo(

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ChevronRight, RefreshCw, Wallet } from 'lucide-react';
-import { emptyUprmDashboard, loadUprmDashboard, writeUprmEvent, type UprmDashboard } from '../../../lib/uprm/db';
+import { emptyUprmDashboard, loadUprmDashboard, type UprmDashboard } from '../../../lib/uprm/db';
+import { acceptPipelineForTask } from '../../../lib/pipeline/api';
 import { bannerPath, type UprmRole } from '../../../lib/uprm/schema';
 import { resolveSession, writeSessionCookie } from '../../../lib/production/session';
 import ContributorDesk from './ContributorDesk';
@@ -104,8 +105,12 @@ export default function UprmPage() {
     if (!user) return;
     setBusy(true);
     try {
-      await writeUprmEvent(user, 'contributor', 'task accepted', taskId);
-      setNotice(`Task ${taskId} accepted — continue in OS 04.`);
+      const row = await acceptPipelineForTask(taskId);
+      if (!row) throw new Error('No pipeline row for this task. Main-system admin must post and match your profile first.');
+      setNotice(`Task ${row.task_id} accepted — capture unlocked through the pipeline.`);
+      window.location.assign(
+        `/dataset-store/os05?task=${encodeURIComponent(row.task_id)}&pipeline=${row.id}&user=${encodeURIComponent(user)}`,
+      );
     } catch (e) {
       setNotice(e instanceof Error ? e.message : 'Could not record acceptance');
     } finally {
@@ -126,7 +131,7 @@ export default function UprmPage() {
           <div className="mb-4 rounded-2xl border border-[#8FFF4A]/30 bg-[#8FFF4A]/10 px-4 py-3 text-sm font-medium">{notice}</div>
         ) : null}
         {err ? (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FFE600]/30 bg-[#FFE600]/10 px-4 py-3 text-sm">
+          <div className="block-3d mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FFE600]/30 bg-[#FFE600]/10 px-4 py-3 text-sm">
             <span>{err}</span>
             <button type="button" onClick={() => void load()} className="rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0B0B1E]">
               Retry
