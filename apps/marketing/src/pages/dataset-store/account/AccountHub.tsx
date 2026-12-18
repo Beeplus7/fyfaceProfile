@@ -1,9 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { BadgeCheck, Building2, Landmark, LogOut, Settings, ShieldCheck, User } from 'lucide-react';
 import { loadProfileOverlay, loadBank, loadSettings, saveBank, saveProfileOverlay, saveSettings, type BankDetails, type BankMethod, type SystemSettings } from '../../../lib/account/store';
 import { hydrateMe, loadMe, saveMe } from '../../../lib/mica/store';
 import { loadOnboardingMemory } from '../../../lib/uprm/db';
+import {
+  changeAccountPassword,
+  fetchAccountByCode,
+  registerAccountCredentials,
+  updateAccountEmail,
+} from '../../../lib/production/auth';
 import { clearSessionCookie, onboardingPath, resolveSession, withSession } from '../../../lib/production/session';
 import type { OnboardingMemory } from '../../../lib/uprm/schema';
 
@@ -38,6 +44,15 @@ export default function AccountHub() {
   const [method, setMethod] = useState<BankMethod>('MCLWallet');
   const [bankName, setBankName] = useState('');
   const [last4, setLast4] = useState('');
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [accountLinked, setAccountLinked] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [draftEmail, setDraftEmail] = useState('');
+  const [emailPassword, setEmailPassword] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   useEffect(() => {
     const mica = loadMe();
@@ -59,6 +74,14 @@ export default function AccountHub() {
       if (!overlay?.city) setMemCity(row.identity.city || '');
     });
     if (!code) return;
+    void fetchAccountByCode(code)
+      .then((row) => {
+        setAccountLinked(row.linked);
+        setAccountEmail(row.email);
+        setDraftEmail(row.email || '');
+        setNewEmail(row.email || '');
+      })
+      .catch(() => undefined);
     void loadOnboardingMemory(code, session.role === 'buyer' ? 'buyer' : 'contributor')
       .then((row) => {
         if (row) setUprm(row);
@@ -79,6 +102,70 @@ export default function AccountHub() {
   function flash(msg: string) {
     setNotice(msg);
     window.setTimeout(() => setNotice(''), 1800);
+  }
+
+  async function saveEmailLogin() {
+    if (!code) return;
+    setAuthBusy(true);
+    try {
+      const role = session.role === 'buyer' ? 'buyer' : 'contributor';
+      const res = await registerAccountCredentials(code, role, draftEmail, emailPassword);
+      if (!res.ok) {
+        flash(res.error || 'Could not save email login.');
+        return;
+      }
+      setAccountLinked(true);
+      setAccountEmail(res.email || draftEmail);
+      setEmailPassword('');
+      flash('Email and password saved. You can sign in with email next time.');
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function saveEmailChange() {
+    if (!code) return;
+    if (!newEmail.trim()) {
+      flash('Enter the new email.');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      const res = await updateAccountEmail(code, currentPassword, newEmail);
+      if (!res.ok) {
+        flash(res.error || 'Could not update email.');
+        return;
+      }
+      const em = res.email || newEmail;
+      setAccountEmail(em);
+      setDraftEmail(em);
+      setCurrentPassword('');
+      flash('Sign-in email updated.');
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function savePasswordChange() {
+    if (!code) return;
+    if (newPassword !== confirmPassword) {
+      flash('New passwords do not match.');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      const res = await changeAccountPassword(code, currentPassword, newPassword);
+      if (!res.ok) {
+        flash(res.error || 'Could not update password.');
+        return;
+      }
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      flash('Password updated.');
+    } finally {
+      setAuthBusy(false);
+    }
   }
 
   function saveProfile() {
@@ -200,6 +287,109 @@ export default function AccountHub() {
               <button type="button" onClick={saveProfile} className="mt-2 rounded-full bg-[#8FFF4A] px-5 py-2.5 text-sm font-extrabold text-[#0B0B1E]">
                 Save profile
               </button>
+
+              <ProfileDivider />
+
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8E86AD]">Sign-in email &amp; password</p>
+              <p className="text-xs text-[#B9B0D6]">
+                Optional. Keep using your {code} code anytime. We never show your full inbox publicly.
+              </p>
+
+              {!accountLinked ? (
+                <AuthFields>
+                  <label className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8E86AD]">
+                    Email
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      className="mt-1 w-full rounded-2xl border border-white/12 bg-black/30 px-3 py-2.5 text-sm text-white"
+                      value={draftEmail}
+                      onChange={(e) => setDraftEmail(e.target.value)}
+                      placeholder="you@example.com"
+                    />
+                  </label>
+                  <label className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8E86AD]">
+                    Password (8+ characters)
+                    <input
+                      type="password"
+                      autoComplete="new-password"
+                      className="mt-1 w-full rounded-2xl border border-white/12 bg-black/30 px-3 py-2.5 text-sm text-white"
+                      value={emailPassword}
+                      onChange={(e) => setEmailPassword(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={authBusy}
+                    onClick={() => void saveEmailLogin()}
+                    className="rounded-full border border-[#8FFF4A]/50 bg-[#8FFF4A]/10 px-5 py-2.5 text-sm font-extrabold text-[#8FFF4A] disabled:opacity-50"
+                  >
+                    Add email login
+                  </button>
+                </AuthFields>
+              ) : (
+                <AuthFields>
+                  <p className="text-sm text-[#B9B0D6]">
+                    On file: <span className="font-bold text-white">{accountEmail}</span>
+                  </p>
+                  <label className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8E86AD]">
+                    New email
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      className="mt-1 w-full rounded-2xl border border-white/12 bg-black/30 px-3 py-2.5 text-sm text-white"
+                      value={newEmail}
+                      onChange={(e) => setNewEmail(e.target.value)}
+                    />
+                  </label>
+                  <label className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8E86AD]">
+                    Current password
+                    <input
+                      type="password"
+                      autoComplete="current-password"
+                      className="mt-1 w-full rounded-2xl border border-white/12 bg-black/30 px-3 py-2.5 text-sm text-white"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={authBusy}
+                    onClick={() => void saveEmailChange()}
+                    className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50"
+                  >
+                    Update email
+                  </button>
+                  <label className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8E86AD]">
+                    New password
+                    <input
+                      type="password"
+                      autoComplete="new-password"
+                      className="mt-1 w-full rounded-2xl border border-white/12 bg-black/30 px-3 py-2.5 text-sm text-white"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                    />
+                  </label>
+                  <label className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8E86AD]">
+                    Confirm new password
+                    <input
+                      type="password"
+                      autoComplete="new-password"
+                      className="mt-1 w-full rounded-2xl border border-white/12 bg-black/30 px-3 py-2.5 text-sm text-white"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={authBusy}
+                    onClick={() => void savePasswordChange()}
+                    className="rounded-full bg-[#8FFF4A] px-5 py-2.5 text-sm font-extrabold text-[#0B0B1E] disabled:opacity-50"
+                  >
+                    Update password
+                  </button>
+                </AuthFields>
+              )}
             </div>
           </article>
           <div className="grid gap-4">
@@ -210,6 +400,7 @@ export default function AccountHub() {
                 <li className="flex justify-between gap-2"><span className="text-[#8E86AD]">MICA</span><b>{uprm?.micaConsent || 'Not Signed'}</b></li>
                 <li className="flex justify-between gap-2"><span className="text-[#8E86AD]">Location</span><b>{overlay?.city || memCity || '—'}</b></li>
                 <li className="flex justify-between gap-2"><span className="text-[#8E86AD]">Language</span><b>{overlay?.language || memLang || '—'}</b></li>
+                <li className="flex justify-between gap-2"><span className="text-[#8E86AD]">Email login</span><b>{accountLinked && accountEmail ? accountEmail : 'Not set'}</b></li>
               </ul>
             </article>
             <Link
@@ -352,4 +543,12 @@ export default function AccountHub() {
       )}
     </main>
   );
+}
+
+function ProfileDivider() {
+  return <hr className="my-5 border-white/10" />;
+}
+
+function AuthFields({ children }: { children: ReactNode }) {
+  return <div className="mt-3 grid gap-3 rounded-2xl border border-white/10 bg-black/20 p-4">{children}</div>;
 }

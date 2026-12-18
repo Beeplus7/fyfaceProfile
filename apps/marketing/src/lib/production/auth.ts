@@ -87,6 +87,79 @@ export async function requestPasswordReset(email: string): Promise<{ ok: boolean
   return { ok: true };
 }
 
+export type AccountProfile = { linked: boolean; email: string | null; role?: string };
+
+export async function fetchAccountByCode(code: string): Promise<AccountProfile> {
+  if (!supabase) return { linked: false, email: null };
+  const { data, error } = await supabase.rpc('mf_account_by_code', { p_code: code.trim() });
+  if (error) {
+    if (/does not exist|404|42883/i.test(error.message)) {
+      return { linked: false, email: null };
+    }
+    throw new Error(error.message);
+  }
+  const row = data as { linked?: boolean; email?: string | null; role?: string } | null;
+  return { linked: Boolean(row?.linked), email: row?.email || null, role: row?.role };
+}
+
+export async function registerAccountCredentials(
+  code: string,
+  role: ProdRole,
+  email: string,
+  password: string,
+): Promise<{ ok: boolean; error?: string; email?: string }> {
+  if (!supabase) return { ok: false, error: 'Postgres REST is not configured.' };
+  const r = role === 'buyer' ? 'buyer' : 'contributor';
+  const { data, error } = await supabase.rpc('mf_register_credentials', {
+    p_code: code.trim(),
+    p_role: r,
+    p_email: email.trim().toLowerCase(),
+    p_password: password,
+  });
+  if (error) return { ok: false, error: friendlyRpc(error.message) };
+  const row = data as { email?: string } | null;
+  return { ok: true, email: row?.email };
+}
+
+export async function updateAccountEmail(
+  code: string,
+  currentPassword: string,
+  newEmail: string,
+): Promise<{ ok: boolean; error?: string; email?: string }> {
+  if (!supabase) return { ok: false, error: 'Postgres REST is not configured.' };
+  const { data, error } = await supabase.rpc('mf_update_account_email', {
+    p_code: code.trim(),
+    p_current_password: currentPassword,
+    p_new_email: newEmail.trim().toLowerCase(),
+  });
+  if (error) return { ok: false, error: friendlyRpc(error.message) };
+  const row = data as { email?: string } | null;
+  return { ok: true, email: row?.email };
+}
+
+export async function changeAccountPassword(
+  code: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase) return { ok: false, error: 'Postgres REST is not configured.' };
+  if (newPassword.length < 8) return { ok: false, error: 'New password must be at least 8 characters.' };
+  const { error } = await supabase.rpc('mf_change_password', {
+    p_code: code.trim(),
+    p_current_password: currentPassword,
+    p_new_password: newPassword,
+  });
+  if (error) return { ok: false, error: friendlyRpc(error.message) };
+  return { ok: true };
+}
+
+function friendlyRpc(msg: string): string {
+  if (/does not exist|404|42883/i.test(msg)) {
+    return 'Email login is not on this VPS yet. Ask admin to apply mf-users.sql migrations.';
+  }
+  return msg.replace(/^ERROR:\s*/i, '').trim();
+}
+
 export async function completePasswordReset(token: string, password: string): Promise<{ ok: boolean; error?: string }> {
   if (!token.trim()) return { ok: false, error: 'Missing reset token.' };
   if (password.length < 8) return { ok: false, error: 'Password must be at least 8 characters.' };
