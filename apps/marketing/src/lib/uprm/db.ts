@@ -1,7 +1,9 @@
 /** UPRM DB — supabase-js to VPS Postgres. No IndexedDB. No localStorage. No mock arrays. */
 
 import { supabase, isSupabaseConfigured } from '../supabase';
-import { getPipeline, getTaskBriefs } from '../os04/db';
+import { getContributorTags, getPipeline, getTaskBriefs } from '../os04/db';
+import { runMatching } from '../os04/matching';
+import { readProjectRef } from '../os04/schema';
 import type { PipelineVideo, TaskBrief } from '../os04/schema';
 import { listSessions } from '../os05/db';
 import { listReviews } from '../os06/db';
@@ -10,6 +12,7 @@ import { getDeliveries } from '../os08/db';
 import { getPayments } from '../os09/db';
 import { getCertificates } from '../os10/db';
 import type { Actor } from '../os04/schema';
+import { isOpenBrief, requestFromBrief, type TaskRequest } from './requestFeed';
 import {
   BUYER_OS_META,
   CONTRIBUTOR_OS_META,
@@ -304,6 +307,8 @@ function taskCard(v: PipelineVideo, brief: TaskBrief | undefined, loc: string): 
     pay: brief?.payPerVideo ?? 0,
     licence: brief?.licence || '',
     pipelineId: v.id,
+    videoId: v.videoId,
+    projectRef: readProjectRef(v),
   };
 }
 
@@ -317,6 +322,7 @@ export type UprmDashboard = {
   txs: WalletTx[];
   tasks: TaskCard[];
   briefs: { id: string; displayId: string; title: string; licence: string; pay: number; status: string; pkg: string }[];
+  openRequests: TaskRequest[];
   production: ProductionCounts;
   osGrid: OsGridCard[];
   timeline: TimelineStep[];
@@ -345,6 +351,7 @@ export function emptyUprmDashboard(role: UprmRole): UprmDashboard {
     txs: [],
     tasks: [],
     briefs: [],
+    openRequests: [],
     production: { uploaded: 0, inQa: 0, packaged: 0, delivered: 0, certified: 0 },
     osGrid: osMeta.map((m) => ({ ...m, status: 'Idle', count: '—', href: osHref(m.n, role) })),
     timeline: [],
@@ -397,6 +404,16 @@ export async function loadUprmDashboard(mfCode: string, requested: UprmRole): Pr
       : [];
 
   const buyerBriefs = role === 'buyer' ? briefsAll : [];
+  let openRequests: TaskRequest[] = [];
+  if (role === 'contributor') {
+    const contribRows = mfCode ? await getContributorTags(mfCode) : [];
+    const contrib = contribRows.find((c) => c.contributorCode === mfCode) || contribRows[0];
+    const openBriefs = briefsAll.filter((b) => isOpenBrief(b.status));
+    const matchedBriefs = contrib
+      ? openBriefs.filter((b) => runMatching(b, [contrib]).eligible.some((e) => e.contributorCode === contrib.contributorCode))
+      : [];
+    openRequests = matchedBriefs.map((b) => requestFromBrief({ ...b, buyerCompany: '' }));
+  }
   const briefs = buyerBriefs.map((b) => {
     const pkg = packages.find((p) => p.taskId === b.id);
     return {
@@ -553,6 +570,7 @@ export async function loadUprmDashboard(mfCode: string, requested: UprmRole): Pr
     txs,
     tasks,
     briefs,
+    openRequests,
     production,
     osGrid,
     timeline,

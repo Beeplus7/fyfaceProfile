@@ -216,7 +216,7 @@ export default function Os08Page() {
   if (!delivery) {
     return (
       <div className="px-os08 mx-auto max-w-[1280px] px-4 py-16">
-        <p className="font-display text-2xl font-bold">{loading ? 'Opening delivery…' : apiError || 'No deliveries yet.'}</p>
+        <p className="font-head text-2xl font-bold">{loading ? 'Opening delivery…' : apiError || 'No deliveries yet.'}</p>
         <Link to="/dataset-store/os07" className="mt-4 inline-block text-sm font-bold text-[#8FFF4A]">
           Open Packaging
         </Link>
@@ -230,7 +230,7 @@ export default function Os08Page() {
         <p className="text-[11px] font-bold tracking-[0.18em] text-white/60">OS 08 · SECURE DELIVERY</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-[clamp(1.6rem,3.4vw,2.35rem)] font-extrabold leading-tight">Delivery Wizard</h1>
+            <h1 className="font-head text-[clamp(1.6rem,3.4vw,2.35rem)] font-extrabold leading-tight">Delivery Wizard</h1>
             <p className="mt-1 max-w-xl text-sm text-[#B9B0D6]">MICA receives the pack and walks you to a digital blueprint certificate. Original is never overwritten.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -259,7 +259,7 @@ export default function Os08Page() {
         <div className="mt-4 grid gap-4 lg:grid-cols-[280px_1fr] lg:items-start">
           <aside className="space-y-3">
             <div className="flex items-end justify-between">
-              <h2 className="font-display text-lg font-extrabold">From Packaging</h2>
+              <h2 className="font-head text-lg font-extrabold">From Packaging</h2>
               <span className="rounded-full bg-white/10 px-2 py-1 text-[11px] font-bold">{all.length}</span>
             </div>
             <div className="relative">
@@ -293,7 +293,7 @@ export default function Os08Page() {
             </div>
             <div className="glass card p-3">
               <p className="text-[11px] font-bold text-[#8E86AD]">CONTRIBUTOR</p>
-              <p className="font-display mt-1 font-extrabold">{preferCode}</p>
+              <p className="font-head mt-1 font-extrabold">{preferCode}</p>
               <p className="mt-2 text-[11px] text-[#8E86AD]">Buyer company and signed download stay hidden. Eligible credits only.</p>
             </div>
           </aside>

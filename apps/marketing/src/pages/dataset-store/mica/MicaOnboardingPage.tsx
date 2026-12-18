@@ -5,7 +5,8 @@ import PortalChrome from '../portal/PortalChrome';
 import { loadPortalSession } from '../portal/session';
 import { adultFromDob } from '../../../lib/mica/extract';
 import { nextTurn, type ScriptTurn } from '../../../lib/mica/script';
-import { loadMe, saveMe, startMe } from '../../../lib/mica/store';
+import { hydrateMe, loadMe, saveMe, startMe } from '../../../lib/mica/store';
+import { readSessionCookie } from '../../../lib/production/session';
 import { scoreReadiness } from '../../../lib/mica/readiness';
 import { inspectDevice } from '../../../lib/mica/device';
 import { PHASES, type ChatMessage, type ContributorMemory } from '../../../lib/mica/types';
@@ -50,23 +51,36 @@ export default function MicaOnboardingPage() {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const session = loadPortalSession();
-    const existing = loadMe();
-    const started = existing || startMe({
-      identity: {
-        email: session?.email,
-        displayName: session?.name,
-        firstName: session?.name?.split(' ')[0],
-      },
-    });
-    setMem(started);
-    const ids = started.conversation.filter((m) => m.role === 'system').map((m) => m.text);
-    const restored = ids.filter((id) => id.startsWith('turn:'));
-    setDoneIds(restored.map((id) => id.slice(5)));
-    void inspectDevice().then((auto) => {
-      const next = saveMe({ ...started, equipment: { ...started.equipment, auto: { ...started.equipment.auto, ...auto } } });
-      setMem(next);
-    });
+    let cancelled = false;
+    void (async () => {
+      const session = loadPortalSession();
+      const existing = loadMe();
+      const code = new URLSearchParams(window.location.search).get('user') || readSessionCookie()?.code || '';
+      const remote = existing ? null : await hydrateMe(code);
+      const started =
+        existing ||
+        remote ||
+        startMe({
+          identity: {
+            email: session?.email,
+            displayName: session?.name,
+            firstName: session?.name?.split(' ')[0],
+          },
+        });
+      if (cancelled) return;
+      setMem(started);
+      const ids = started.conversation.filter((m) => m.role === 'system').map((m) => m.text);
+      const restored = ids.filter((id) => id.startsWith('turn:'));
+      setDoneIds(restored.map((id) => id.slice(5)));
+      void inspectDevice().then((auto) => {
+        if (cancelled) return;
+        const next = saveMe({ ...started, equipment: { ...started.equipment, auto: { ...started.equipment.auto, ...auto } } });
+        setMem(next);
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

@@ -186,6 +186,14 @@ export type CommercialMemory = {
   status?: 'not_started' | 'connected' | 'needs_info';
   spendDemo?: string;
   acceptancePct?: number;
+  last4?: string;
+  bankName?: string;
+  currency?: string;
+  notifyEmail?: boolean;
+  notifySms?: boolean;
+  hideBuyer?: boolean;
+  compactNav?: boolean;
+  uiLanguage?: 'en' | 'yo' | 'sw' | 'pcm';
 };
 
 export type PilotMemory = {

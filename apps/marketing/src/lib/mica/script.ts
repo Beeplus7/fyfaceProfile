@@ -1,4 +1,5 @@
 import type { ContributorMemory, PhaseId } from './types';
+import { applyAccountJsonToContributor } from '../account/memory';
 import { applyBackground, pretty } from './extract';
 
 export type InputKind =
@@ -385,24 +386,21 @@ export const SCRIPT: ScriptTurn[] = [
   {
     id: 'pay',
     phase: 9,
-    mica: 'Payment is last, not first. Stripe Connect pattern — beneficiary name, country, currency, method. Never a bank password, card PIN or login.',
-    why: 'Payouts only move for eligible licensed hours. Connecting a method does not forecast earnings.',
+    mica: (m) =>
+      `${m.identity.firstName || 'Contributor'}, last gate before UPRM: confirm profile, payout method (last 4 only — never a bank password), and system settings. I write this onto your Memory so it is waiting when the dashboard opens — and you can edit it from the account chip.`,
+    why: 'Account settings live on onboarding Memory, not a second system. UPRM reads the same payload. Eligible licensed hours only — spend-only, never owed.',
     input: 'payment',
-    apply: (raw, m) =>
-      set(m, (n) => {
-        n.payment.beneficiary = n.identity.firstName ? `${n.identity.firstName} ${n.identity.surname}` : 'Contributor';
-        n.payment.country = n.identity.country || 'United Kingdom';
-        n.payment.currency = /naira|nigeria|ngn/i.test(raw) ? 'NGN' : 'GBP';
-        n.payment.method = 'Stripe Connect (demo)';
-        n.payment.providerRef = `acct_demo_${n.code}`;
-        n.payment.termsAccepted = true;
-        n.payment.status = 'connected';
-      }),
-    savedTitle: 'Payment Memory',
+    apply: (raw, m) => set(m, (n) => applyAccountJsonToContributor(raw, n)),
+    savedTitle: 'Account Memory',
     savedRows: (m) => [
+      ['Display name', pretty(m.identity.displayName)],
+      ['City', pretty(m.identity.city)],
+      ['Language', pretty(m.identity.language)],
       ['Beneficiary', pretty(m.payment.beneficiary)],
-      ['Currency', pretty(m.payment.currency)],
-      ['Provider', pretty(m.payment.method)],
+      ['Method', pretty(m.payment.method)],
+      ['Ledger', pretty(m.payment.currency)],
+      ['Last 4', m.payment.last4 ? `•••• ${m.payment.last4}` : 'Wallet / none'],
+      ['Notices', `email ${m.payment.notifyEmail === false ? 'off' : 'on'} · sms ${m.payment.notifySms ? 'on' : 'off'}`],
       ['Banking secrets', 'Never collected'],
     ],
   },

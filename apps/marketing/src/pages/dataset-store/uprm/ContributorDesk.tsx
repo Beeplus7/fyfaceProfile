@@ -385,12 +385,14 @@ export const CONTRIBUTOR_NAV: { id: string; to?: string; hash?: string }[] = [
 
 export default function ContributorDesk({
   dash,
+  contributorCode = '',
   onAccept,
   busy,
   walletOpen,
   onWalletOpen,
 }: {
   dash: UprmDashboard;
+  contributorCode?: string;
   onAccept: (taskId: string) => void;
   busy: boolean;
   walletOpen: boolean;
@@ -475,7 +477,7 @@ export default function ContributorDesk({
 
   return (
     <>
-      <FloatingTimelinePad mfCode={mem?.mfCode || readSessionCookie()?.code || ''} />
+      <FloatingTimelinePad mfCode={contributorCode || mem?.mfCode || readSessionCookie()?.code || ''} />
       <div id="uprm-top" className="mx-auto max-w-[1280px] px-4 pb-16 pt-5 sm:px-6">
         <section id="uprm-wallet" className="grid items-stretch gap-6 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col">

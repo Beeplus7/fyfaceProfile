@@ -11,8 +11,8 @@ const FRAMES = [
   },
   {
     kicker: 'Side 01 · Demand',
-    line: 'Enterprises buy the dataset.',
-    sub: 'Explore, quote, licence and download first-person activity data.',
+    line: 'Enterprises enquire for datasets.',
+    sub: 'Explore, enquire, licence and download first-person activity data.',
   },
   {
     kicker: 'Side 02 · Supply',
@@ -146,10 +146,10 @@ export default function ExchangeHero() {
               one place.
             </p>
             <Link
-              to="/dataset-store/buyers"
+              to="/dataset-store/buyers#enquiry"
               className="mt-6 inline-flex rounded-full bg-black px-5 py-3 text-[14px] font-extrabold text-white"
             >
-              Explore datasets →
+              Enquire now →
             </Link>
           </article>
 

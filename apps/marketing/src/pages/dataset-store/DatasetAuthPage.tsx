@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { loginWithCode, loginWithPassword, requestPasswordReset, signupAccount } from '../../lib/production/auth';
+import { completePasswordReset, loginWithCode, loginWithPassword, requestPasswordReset, signupAccount } from '../../lib/production/auth';
 import { bannerPath, dashboardPath } from '../../lib/uprm/schema';
 import { onboardingPath, writeSessionCookie, type ProdRole } from '../../lib/production/session';
 import './uprm/uprm.css';
 
-export default function DatasetAuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' }) {
+export default function DatasetAuthPage({ mode }: { mode: 'login' | 'signup' | 'reset' | 'confirm' }) {
   const [sp] = useSearchParams();
   const nav = useNavigate();
   const role: ProdRole = sp.get('role') === 'buyer' ? 'buyer' : 'contributor';
+  const token = (sp.get('token') || '').trim();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -22,10 +23,19 @@ export default function DatasetAuthPage({ mode }: { mode: 'login' | 'signup' | '
     setNotice('');
     setBusy(true);
     try {
+      if (mode === 'confirm') {
+        const r = await completePasswordReset(token, password);
+        if (!r.ok) setErr(r.error || 'Reset failed');
+        else {
+          setNotice('Password updated. Log in with your email.');
+          nav('/dataset-store/login', { replace: true });
+        }
+        return;
+      }
       if (mode === 'reset') {
         const r = await requestPasswordReset(email);
         if (!r.ok) setErr(r.error || 'Reset failed');
-        else setNotice('If that email exists, a one-hour reset token is stored in Postgres. Check with ops if mail is not wired.');
+        else setNotice('If that email exists, a reset link is queued for 1 hour. Check your inbox.');
         return;
       }
       if (mode === 'signup') {
@@ -58,7 +68,9 @@ export default function DatasetAuthPage({ mode }: { mode: 'login' | 'signup' | '
     <div className="px-uprm min-h-screen" data-safe-area-inset-root style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)' }}>
       <main className="mx-auto max-w-[480px] px-4 py-16">
         <p className="text-[11px] font-bold tracking-[0.18em] text-white/60">MYFACE • PRODUCTION</p>
-        <h1 className="font-head mt-2 text-3xl font-bold">{mode === 'signup' ? 'Start onboarding' : mode === 'reset' ? 'Reset password' : 'Log in'}</h1>
+        <h1 className="font-head mt-2 text-3xl font-bold">
+          {mode === 'signup' ? 'Start onboarding' : mode === 'reset' ? 'Reset password' : mode === 'confirm' ? 'Choose a new password' : 'Log in'}
+        </h1>
         <p className="mt-2 text-sm text-[#B9B0D6]">
           Sign-up is the companion. No separate auth that skips onboarding. Codes only on shared floors.
         </p>
@@ -71,26 +83,29 @@ export default function DatasetAuthPage({ mode }: { mode: 'login' | 'signup' | '
           </Link>
         </div>
         <form onSubmit={(e) => void onSubmit(e)} className="glass mt-6 space-y-3 p-5">
-          {mode !== 'reset' ? (
+          {mode === 'login' || mode === 'signup' ? (
             <label className="block text-sm">
               MF-XXXX / BUY-XXXX
               <input value={code} onChange={(e) => setCode(e.target.value)} className="mt-1 w-full rounded-xl border border-white/15 bg-[#0B0B1E] px-3 py-2.5" placeholder="MF-0001" />
             </label>
           ) : null}
-          <label className="block text-sm">
-            Email
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-xl border border-white/15 bg-[#0B0B1E] px-3 py-2.5" />
-          </label>
-          {mode !== 'reset' ? (
+          {mode !== 'confirm' ? (
             <label className="block text-sm">
-              Password
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-xl border border-white/15 bg-[#0B0B1E] px-3 py-2.5" />
+              Email
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-xl border border-white/15 bg-[#0B0B1E] px-3 py-2.5" required={mode === 'reset'} />
             </label>
           ) : null}
+          {mode === 'login' || mode === 'signup' || mode === 'confirm' ? (
+            <label className="block text-sm">
+              {mode === 'confirm' ? 'New password' : 'Password'}
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-xl border border-white/15 bg-[#0B0B1E] px-3 py-2.5" minLength={mode === 'confirm' ? 8 : undefined} />
+            </label>
+          ) : null}
+          {mode === 'confirm' && !token ? <p className="text-sm text-[#FFE600]">This page needs a token from the email link.</p> : null}
           {err ? <p className="text-sm text-[#FFE600]">{err}</p> : null}
           {notice ? <p className="text-sm text-[#8FFF4A]">{notice}</p> : null}
           <button type="submit" disabled={busy} className="rounded-full px-5 py-2.5 text-sm font-bold text-black disabled:opacity-50" style={{ background: '#8FFF4A' }}>
-            {busy ? 'Working…' : mode === 'signup' ? 'Create + start onboarding' : mode === 'reset' ? 'Request reset' : 'Continue'}
+            {busy ? 'Working…' : mode === 'signup' ? 'Create + start onboarding' : mode === 'reset' ? 'Request reset' : mode === 'confirm' ? 'Save password' : 'Continue'}
           </button>
         </form>
         <p className="mt-4 text-sm text-[#8E86AD]">

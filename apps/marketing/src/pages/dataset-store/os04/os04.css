@@ -3,34 +3,34 @@
   --os04-green: #8fff4a;
   --os04-teal: #00e5c0;
   --os04-orange: #ff8a00;
-  /* VisaGuide /journey Assessment Results: near-square floating blocks + nested inners */
-  --os04-radius: 8px;
-  --os04-radius-inner: 6px;
-  --os04-float:
-    0 20px 50px rgba(0, 0, 0, 0.55),
-    0 8px 20px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --os04-inner-float:
-    0 8px 20px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --os04-purple: #8b5cf6;
+  --os04-muted: #b9b0d6;
+  --os04-muted2: #8e86ad;
+  --os04-radius: 24px;
+  --os04-radius-inner: 16px;
+  color: #f6f3ff;
+  font-family: Inter, system-ui, sans-serif;
 }
 .px-os04 .mono {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
+.px-os04 .font-head,
+.px-os04 .font-display,
 .px-os04 .display {
   font-family: Poppins, Inter, sans-serif;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 .px-os04 .grad {
-  background: linear-gradient(90deg, var(--os04-green), var(--os04-teal), var(--os04-yellow), var(--os04-orange));
+  background: linear-gradient(90deg, var(--os04-green), var(--os04-teal), var(--os04-purple));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .px-os04 .grad-bg {
-  background: linear-gradient(90deg, var(--os04-green), var(--os04-teal), var(--os04-yellow), var(--os04-orange));
+  background: linear-gradient(90deg, var(--os04-green), var(--os04-teal), var(--os04-purple));
 }
 .px-os04 .glass {
   background: rgba(255, 255, 255, 0.06);
@@ -40,63 +40,64 @@
 }
 .px-os04 .card {
   border-radius: var(--os04-radius);
-  box-shadow: var(--os04-float);
-  background-color: rgba(17, 17, 17, 0.72);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.1) inset,
+    0 10px 28px rgba(8, 4, 24, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  background-color: rgba(255, 255, 255, 0.06);
 }
 .px-os04 .card-inner {
   border-radius: var(--os04-radius-inner);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: var(--os04-inner-float);
+  background: rgba(8, 6, 22, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
 }
 .px-os04 .card-hero {
   border-radius: var(--os04-radius);
   box-shadow:
-    0 28px 64px rgba(0, 0, 0, 0.55),
-    0 12px 28px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  background: rgba(17, 17, 17, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+    0 1px 0 rgba(255, 255, 255, 0.12) inset,
+    0 12px 32px rgba(8, 4, 24, 0.6),
+    0 3px 10px rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 .px-os04 .nav-track {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   padding: 6px;
   overflow-x: auto;
+  border-radius: 999px;
 }
 .px-os04 .nav-track button {
   flex: 0 0 auto;
   white-space: nowrap;
-  padding: 10px 16px;
-  border-radius: var(--os04-radius-inner);
-  font-size: 13px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.45);
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .px-os04 .nav-track button:hover {
-  color: rgba(255, 255, 255, 0.75);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 .px-os04 .nav-track button.is-on {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-}
-.px-os04 .px-os04-scene {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
+  background: #fff;
+  color: #0b0b1e;
+  box-shadow: 0 6px 16px rgba(8, 4, 24, 0.35);
 }
 .px-os04 input,
 .px-os04 select,
 .px-os04 textarea {
-  background: #0d0d0d;
+  background: rgba(8, 6, 22, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--os04-radius-inner);
+  border-radius: 14px;
   padding: 10px 12px;
-  color: #fff;
+  color: #f6f3ff;
   width: 100%;
   outline: none;
   font-family: inherit;
@@ -104,11 +105,11 @@
 .px-os04 input:focus,
 .px-os04 select:focus,
 .px-os04 textarea:focus {
-  border-color: var(--os04-yellow);
+  border-color: var(--os04-green);
 }
 .px-os04 input[type='range'] {
   padding: 0;
-  accent-color: var(--os04-yellow);
+  accent-color: var(--os04-green);
 }
 .px-os04 .slide {
   animation: os04slide 0.45s ease both;
@@ -127,5 +128,41 @@
   display: none;
 }
 .px-os04 .no-scrollbar {
+  -ms-overflow-style: none;
   scrollbar-width: none;
+}
+.px-os04 .btn-lime {
+  background: #8fff4a;
+  color: #0b0b1e;
+  font-weight: 800;
+  border-radius: 999px;
+}
+.px-os04 .btn-white {
+  background: #fff;
+  color: #0b0b1e;
+  font-weight: 800;
+  border-radius: 999px;
+}
+.px-os04 .btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  font-weight: 700;
+}
+.px-os04 .funnel-bar {
+  height: 28px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.px-os04 .funnel-fill {
+  display: flex;
+  height: 100%;
+  min-width: 28px;
+  align-items: center;
+  justify-content: flex-end;
+  border-radius: 999px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #0b0b1e;
 }

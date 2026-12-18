@@ -75,8 +75,23 @@ export async function signupAccount(email: string, password: string, role: ProdR
 }
 
 export async function requestPasswordReset(email: string): Promise<{ ok: boolean; error?: string }> {
+  if (!email.trim()) return { ok: false, error: 'Enter the email on your account.' };
   if (!supabase) return { ok: false, error: 'Postgres REST is not configured.' };
   const { error } = await supabase.rpc('mf_request_reset', { p_email: email.trim().toLowerCase() });
+  if (error) {
+    if (/does not exist|404|42883/i.test(error.message)) {
+      return { ok: false, error: 'Password reset RPC is not on this VPS yet. Use onboarding resume with your code.' };
+    }
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
+}
+
+export async function completePasswordReset(token: string, password: string): Promise<{ ok: boolean; error?: string }> {
+  if (!token.trim()) return { ok: false, error: 'Missing reset token.' };
+  if (password.length < 8) return { ok: false, error: 'Password must be at least 8 characters.' };
+  if (!supabase) return { ok: false, error: 'Postgres REST is not configured.' };
+  const { error } = await supabase.rpc('mf_complete_reset', { p_token: token.trim(), p_password: password });
   if (error) {
     if (/does not exist|404|42883/i.test(error.message)) {
       return { ok: false, error: 'Password reset RPC is not on this VPS yet. Use onboarding resume with your code.' };

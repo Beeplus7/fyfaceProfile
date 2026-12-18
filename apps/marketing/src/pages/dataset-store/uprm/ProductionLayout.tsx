@@ -44,7 +44,8 @@ export default function ProductionLayout() {
       });
   }, [session.code, session.role]);
 
-  if (!session.code) {
+  const isPassport = /\/(contributors|buyers)\/passport(?:\/|$)/.test(loc.pathname);
+  if (!session.code && !isPassport) {
     return <Navigate to={onboardingPath(requested === 'admin' ? 'contributor' : requested)} replace />;
   }
 

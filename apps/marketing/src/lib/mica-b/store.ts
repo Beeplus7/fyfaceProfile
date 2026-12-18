@@ -50,6 +50,21 @@ export function startBuyer(seed?: Partial<BuyerMemory>) {
   return saveBuyer(emptyBuyer(seed));
 }
 
+/** Locked MICA-B shell still caches locally. Empty cache hydrates from Postgres. */
+export async function hydrateBuyer(code?: string): Promise<BuyerMemory | null> {
+  const local = loadBuyer();
+  if (local) return local;
+  if (!supabase || !isSupabaseConfigured) return null;
+  const key = (code || '').trim();
+  if (!key || !/^[A-Za-z0-9-]+$/.test(key)) return null;
+  const { data, error } = await supabase.from('mica_buyers').select('payload').eq('code', key).maybeSingle();
+  if (error || !data?.payload) return null;
+  const payload = data.payload as BuyerMemory;
+  localStorage.setItem(KEY, JSON.stringify(payload));
+  upsertRoster(payload);
+  return payload;
+}
+
 export function resetBuyer() {
   localStorage.removeItem(KEY);
 }

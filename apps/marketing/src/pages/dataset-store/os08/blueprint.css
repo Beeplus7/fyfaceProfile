@@ -1,0 +1,36 @@
+.blueprint-page {
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+.blueprint-page .font-mono2 {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.blueprint-page .font-head,
+.blueprint-page h1,
+.blueprint-page h2 {
+  font-family: Poppins, Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+@media print {
+  header,
+  .no-print,
+  [data-safe-area-sticky-top] {
+    display: none !important;
+  }
+  .px-uprm {
+    background: #0b0b1e !important;
+    color: #f6f3ff !important;
+  }
+  .blueprint-page {
+    max-width: none !important;
+    padding: 12px !important;
+  }
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}

@@ -46,3 +46,4 @@ secrets/
 /ios
 /android
 supabase/.temp/
+server/.pipeline-dev.json

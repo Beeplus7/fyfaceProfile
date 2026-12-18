@@ -1,5 +1,6 @@
 import type { BuyerMemory, BuyerPhaseId, BuyerType, SkillCategory } from './types';
 import { BUYER_TYPE_LABEL } from './types';
+import { applyAccountJsonToBuyer } from '../account/memory';
 import { pretty } from '../mica/extract';
 
 export type InputKindB =
@@ -776,19 +777,18 @@ export const SCRIPT_B: ScriptTurnB[] = [
   {
     id: 'pay',
     phase: 7,
-    mica: 'Payment method: card, bank, invoice, Stripe? Who approves invoices? Max monthly spend without re-approval? Purchase order reference?',
-    why: 'P04–P07. Stripe / invoice pattern. Never a bank password.',
+    mica: (m) =>
+      `${m.company.contactName || 'Buyer'}, confirm company contact, invoice method (last 4 only — never a bank password), and system settings. I write this onto Buyer Memory so it is waiting when UPRM opens — editable from the account chip.`,
+    why: 'P04–P07. Account settings live on onboarding Memory. Stripe / invoice pattern. Never a bank password. Connecting a method is not a volume forecast.',
     input: 'pay',
-    apply: (raw, m) =>
-      set(m, (n) => {
-        n.commercial.method = raw;
-        n.commercial.invoiceApprover = n.company.spendApprover;
-        n.commercial.status = 'connected';
-      }),
-    savedTitle: 'Commercial Memory',
+    apply: (raw, m) => set(m, (n) => applyAccountJsonToBuyer(raw, n)),
+    savedTitle: 'Account Memory',
     savedRows: (m) => [
+      ['Contact', pretty(m.company.contactName)],
       ['Method', pretty(m.commercial.method)],
       ['Invoice approver', pretty(m.commercial.invoiceApprover)],
+      ['Last 4', m.commercial.last4 ? `•••• ${m.commercial.last4}` : 'Invoice / none'],
+      ['Notices', `email ${m.commercial.notifyEmail === false ? 'off' : 'on'} · sms ${m.commercial.notifySms ? 'on' : 'off'}`],
       ['Banking secrets', 'Never collected'],
     ],
   },

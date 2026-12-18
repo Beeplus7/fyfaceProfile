@@ -160,6 +160,14 @@ export type PaymentMemory = {
   taxResidency?: string;
   termsAccepted?: boolean;
   status?: 'not_started' | 'connected' | 'needs_info';
+  /** Last 4 digits only — never a full account number, IBAN, or bank password. */
+  last4?: string;
+  bankName?: string;
+  notifyEmail?: boolean;
+  notifySms?: boolean;
+  hideBuyer?: boolean;
+  compactNav?: boolean;
+  uiLanguage?: 'en' | 'yo' | 'sw' | 'pcm';
 };
 
 export type TodoItem = {
@@ -206,7 +214,7 @@ export const PHASES: { id: PhaseId; t: string; mins: string }[] = [
   { id: 6, t: 'Knowledge assessment', mins: '6 min' },
   { id: 7, t: 'Practical video gate', mins: '15 min' },
   { id: 8, t: 'Administrator approval', mins: 'queue' },
-  { id: 9, t: 'Payment activation', mins: '4 min' },
+  { id: 9, t: 'Account + payout', mins: '6 min' },
   { id: 10, t: 'Eligible assignments', mins: 'live' },
 ];
 

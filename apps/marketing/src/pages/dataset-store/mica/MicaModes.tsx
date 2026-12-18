@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Check, Shield, Upload, Video } from 'lucide-react';
+import { Check, Landmark, Settings, Shield, Upload, User, Video } from 'lucide-react';
 import { MODULES } from '../../../lib/mica/academy';
 import { QUIZ } from '../../../lib/mica/quiz';
 import { inspectDevice, sampleCamera } from '../../../lib/mica/device';
 import { CONSENT_BANK, type ContributorMemory } from '../../../lib/mica/types';
+import { normalizeCurrency, normalizeMethod, normalizeUiLang, type BankMethod, type SystemSettings } from '../../../lib/account/store';
 
 function Panel({ children }: { children: React.ReactNode }) {
   return <div className="mt-3 space-y-3">{children}</div>;
@@ -407,38 +408,157 @@ export function PaymentPanel({
   mem: ContributorMemory;
   onSave: (raw: string) => void;
 }) {
-  const [currency, setCurrency] = useState('GBP');
+  const [displayName, setDisplayName] = useState(mem.identity.displayName || mem.identity.firstName || '');
+  const [city, setCity] = useState(mem.identity.city || '');
+  const [language, setLanguage] = useState(mem.identity.language || 'English');
+  const [beneficiary, setBeneficiary] = useState(
+    mem.payment.beneficiary || [mem.identity.firstName, mem.identity.surname].filter(Boolean).join(' '),
+  );
+  const [country, setCountry] = useState(mem.payment.country || mem.identity.country || '');
+  const [method, setMethod] = useState<BankMethod>(normalizeMethod(mem.payment.method || 'MCLWallet'));
+  const [currency, setCurrency] = useState(normalizeCurrency(mem.payment.currency || 'MFC'));
+  const [bankName, setBankName] = useState(mem.payment.bankName || '');
+  const [last4, setLast4] = useState(mem.payment.last4 || '');
+  const [uiLanguage, setUiLanguage] = useState<SystemSettings['language']>(mem.payment.uiLanguage || normalizeUiLang(mem.identity.language));
+  const [notifyEmail, setNotifyEmail] = useState(mem.payment.notifyEmail ?? true);
+  const [notifySms, setNotifySms] = useState(mem.payment.notifySms ?? false);
+  const [compactNav, setCompactNav] = useState(mem.payment.compactNav ?? false);
+
+  function commit() {
+    onSave(
+      JSON.stringify({
+        displayName: displayName.trim(),
+        city: city.trim(),
+        language: language.trim(),
+        beneficiary: beneficiary.trim(),
+        country: country.trim(),
+        currency,
+        method,
+        bankName: bankName.trim(),
+        last4: last4.replace(/\D/g, '').slice(-4),
+        notifyEmail,
+        notifySms,
+        compactNav,
+        uiLanguage,
+      }),
+    );
+  }
+
   return (
     <Panel>
-      <div className="rounded-[20px] border border-white/10 bg-[#0B0B0B]/90 p-4">
+      <div className="space-y-3 rounded-[20px] border border-white/10 bg-[#0B0B0B]/90 p-4">
         <p className="flex items-center gap-2 font-mono2 text-[10px] text-[#8FFF4A]">
-          <Shield className="h-3.5 w-3.5" /> STRIPE CONNECT PATTERN · DEMO
+          <Shield className="h-3.5 w-3.5" /> ACCOUNT MEMORY · OPENS WITH UPRM · EDITABLE
         </p>
-        <p className="mt-2 text-[13px] text-white/55">
-          Beneficiary {mem.identity.firstName} {mem.identity.surname}. We never ask for a bank password,
-          card PIN or login. Payouts move only for eligible licensed hours — not a forecast.
+        <p className="text-[13px] text-white/55">
+          Profile, payout and settings write onto your Memory. Never a bank password, PIN or login. Eligible licensed hours only — spend-only, never owed.
         </p>
-        <label className="mt-3 block text-[12px] text-white/45">Preferred currency</label>
-        <div className="mt-1 flex gap-2">
-          {['GBP', 'NGN'].map((c) => (
+
+        <p className="flex items-center gap-2 text-[11px] font-extrabold tracking-wider text-white/70">
+          <User className="h-3.5 w-3.5 text-[#8FFF4A]" /> PROFILE
+        </p>
+        <label className="block text-[12px] text-white/45">
+          Display name
+          <input className="mt-1 w-full rounded-2xl border border-white/12 bg-black/40 px-3 py-2.5 text-sm text-white" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+        </label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-[12px] text-white/45">
+            City
+            <input className="mt-1 w-full rounded-2xl border border-white/12 bg-black/40 px-3 py-2.5 text-sm text-white" value={city} onChange={(e) => setCity(e.target.value)} />
+          </label>
+          <label className="block text-[12px] text-white/45">
+            Spoken language
+            <input className="mt-1 w-full rounded-2xl border border-white/12 bg-black/40 px-3 py-2.5 text-sm text-white" value={language} onChange={(e) => setLanguage(e.target.value)} />
+          </label>
+        </div>
+
+        <p className="flex items-center gap-2 pt-1 text-[11px] font-extrabold tracking-wider text-white/70">
+          <Landmark className="h-3.5 w-3.5 text-[#8FFF4A]" /> PAYOUT · LAST 4 ONLY
+        </p>
+        <label className="block text-[12px] text-white/45">
+          Beneficiary
+          <input className="mt-1 w-full rounded-2xl border border-white/12 bg-black/40 px-3 py-2.5 text-sm text-white" value={beneficiary} onChange={(e) => setBeneficiary(e.target.value)} />
+        </label>
+        <label className="block text-[12px] text-white/45">
+          Country
+          <input className="mt-1 w-full rounded-2xl border border-white/12 bg-black/40 px-3 py-2.5 text-sm text-white" value={country} onChange={(e) => setCountry(e.target.value)} />
+        </label>
+        <div className="flex flex-wrap gap-2">
+          {(['MCLWallet', 'StripeConnect', 'BankTransfer'] as BankMethod[]).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setMethod(m)}
+              className={`rounded-full px-4 py-2 text-[12px] font-bold ${method === m ? 'bg-[#FFE500] text-black' : 'border border-white/15'}`}
+            >
+              {m === 'MCLWallet' ? 'MCL Wallet' : m === 'StripeConnect' ? 'Stripe Connect' : 'Bank transfer'}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {(['MFC', 'GBP', 'NGN'] as const).map((c) => (
             <button
               key={c}
               type="button"
               onClick={() => setCurrency(c)}
-              className={`rounded-full px-4 py-2 text-[12px] font-bold ${
-                currency === c ? 'bg-[#FFE500] text-black' : 'border border-white/15'
-              }`}
+              className={`rounded-full px-4 py-2 text-[12px] font-bold ${currency === c ? 'bg-white text-black' : 'border border-white/15'}`}
             >
-              {c}
+              {c === 'MFC' ? 'MFC spend-only' : c}
             </button>
           ))}
         </div>
+        {method !== 'MCLWallet' ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-[12px] text-white/45">
+              Bank name
+              <input className="mt-1 w-full rounded-2xl border border-white/12 bg-black/40 px-3 py-2.5 text-sm text-white" value={bankName} onChange={(e) => setBankName(e.target.value)} />
+            </label>
+            <label className="block text-[12px] text-white/45">
+              Account last 4
+              <input inputMode="numeric" maxLength={4} className="mt-1 w-full rounded-2xl border border-white/12 bg-black/40 px-3 py-2.5 text-sm text-white" value={last4} onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))} />
+            </label>
+          </div>
+        ) : null}
+
+        <p className="flex items-center gap-2 pt-1 text-[11px] font-extrabold tracking-wider text-white/70">
+          <Settings className="h-3.5 w-3.5 text-[#8FFF4A]" /> SYSTEM SETTINGS
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {([
+            ['en', 'EN'],
+            ['yo', 'Yorùbá'],
+            ['sw', 'Kiswahili'],
+            ['pcm', 'Pidgin'],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setUiLanguage(id)}
+              className={`rounded-full px-3 py-1.5 text-[12px] font-bold ${uiLanguage === id ? 'bg-[#8FFF4A] text-black' : 'border border-white/15'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={() => setNotifyEmail((v) => !v)} className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-[13px] font-bold ${notifyEmail ? 'border-[#8FFF4A] bg-[#8FFF4A]/10' : 'border-white/12'}`}>
+          Email notices <span>{notifyEmail ? 'On' : 'Off'}</span>
+        </button>
+        <button type="button" onClick={() => setNotifySms((v) => !v)} className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-[13px] font-bold ${notifySms ? 'border-[#8FFF4A] bg-[#8FFF4A]/10' : 'border-white/12'}`}>
+          SMS notices <span>{notifySms ? 'On' : 'Off'}</span>
+        </button>
+        <button type="button" className="flex w-full items-center justify-between rounded-2xl border border-[#8FFF4A] bg-[#8FFF4A]/10 px-4 py-3 text-[13px] font-bold">
+          Hide buyer company <span>Locked on</span>
+        </button>
+        <button type="button" onClick={() => setCompactNav((v) => !v)} className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-[13px] font-bold ${compactNav ? 'border-[#8FFF4A] bg-[#8FFF4A]/10' : 'border-white/12'}`}>
+          Compact nav <span>{compactNav ? 'On' : 'Off'}</span>
+        </button>
+
         <button
           type="button"
-          className="mt-4 inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-full bg-[#8FFF4A] font-extrabold text-black"
-          onClick={() => onSave(currency)}
+          className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-full bg-[#8FFF4A] font-extrabold text-black"
+          onClick={commit}
         >
-          <Check className="h-4 w-4" /> Connect payout method
+          <Check className="h-4 w-4" /> Save account memory →
         </button>
       </div>
     </Panel>

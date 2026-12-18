@@ -24,6 +24,23 @@ export type UprmEvent = {
   createdAt: string;
 };
 
+export type OnboardingPayout = {
+  beneficiary: string;
+  method: string;
+  currency: string;
+  last4: string;
+  bankName: string;
+  status: string;
+};
+
+export type OnboardingSettings = {
+  language: string;
+  notifyEmail: boolean;
+  notifySms: boolean;
+  hideBuyer: boolean;
+  compactNav: boolean;
+};
+
 export type OnboardingMemory = {
   displayName: string;
   mfCode: string;
@@ -35,6 +52,10 @@ export type OnboardingMemory = {
   location: string;
   availability: string;
   languages: string[];
+  city?: string;
+  country?: string;
+  payout?: OnboardingPayout;
+  settings?: OnboardingSettings;
   onboardingCompletedAt: string | null;
   phase: number;
   lastOnboardingStep: number;
@@ -72,6 +93,8 @@ export type TaskCard = {
   pay: number;
   licence: string;
   pipelineId: string;
+  videoId: string;
+  projectRef: string;
 };
 
 export type OsBadge = 'MINE' | 'SHARED' | 'CONTRIBUTOR ONLY';

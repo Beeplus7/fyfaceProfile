@@ -21,6 +21,7 @@ import PricingPage from './pages/PricingPage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 import ProjectsPage from './pages/ProjectsPage';
 import ProductionReadinessPage from './pages/readiness/ProductionReadinessPage';
+import DatasetStoreReadinessPage from './pages/readiness/DatasetStoreReadinessPage';
 import B2BDatasetStorePage from './pages/B2BDatasetStorePage';
 import BuyersLandingPage from './pages/dataset-store/BuyersLandingPage';
 import ContributorsLandingPage from './pages/dataset-store/ContributorsLandingPage';
@@ -40,12 +41,18 @@ import Os05Page from './pages/dataset-store/os05/Os05Page';
 import Os06Page from './pages/dataset-store/os06/Os06Page';
 import Os07Page from './pages/dataset-store/os07/Os07Page';
 import Os08Page from './pages/dataset-store/os08/Os08Page';
+import BlueprintPage from './pages/dataset-store/os08/BlueprintPage';
 import Os09Page from './pages/dataset-store/os09/Os09Page';
+import InvoicePage from './pages/dataset-store/os09/InvoicePage';
 import Os10Page from './pages/dataset-store/os10/Os10Page';
+import EvidencePage from './pages/dataset-store/os10/EvidencePage';
+import CertificatesPage from './pages/dataset-store/os10/CertificatesPage';
+import AdminReviewPage from './pages/dataset-store/os10/AdminReviewPage';
 import UprmPage from './pages/dataset-store/uprm/UprmPage';
 import UprmBannerPage from './pages/dataset-store/uprm/UprmBannerPage';
 import OsHubRedirect from './pages/dataset-store/uprm/OsHubRedirect';
 import ProductionLayout from './pages/dataset-store/uprm/ProductionLayout';
+import AccountHub from './pages/dataset-store/account/AccountHub';
 import DatasetAuthPage from './pages/dataset-store/DatasetAuthPage';
 import GoLiveExpenditurePage from './pages/GoLiveExpenditurePage';
 import RevenueModelPage from './pages/RevenueModelPage';
@@ -103,6 +110,7 @@ export default function App() {
           </Route>
 
           {/* Physical AI Data Exchange — standalone, own chrome */}
+          <Route path="dataset-store/readiness" element={<DatasetStoreReadinessPage />} />
           <Route path="dataset-store" element={<B2BDatasetStorePage />} />
           <Route path="dataset-store/buyers" element={<BuyersLandingPage />} />
           <Route path="dataset-store/contributors" element={<ContributorsLandingPage />} />
@@ -112,15 +120,14 @@ export default function App() {
           <Route path="dataset-store/login" element={<DatasetAuthPage mode="login" />} />
           <Route path="dataset-store/signup" element={<DatasetAuthPage mode="signup" />} />
           <Route path="dataset-store/reset" element={<DatasetAuthPage mode="reset" />} />
+          <Route path="dataset-store/reset/confirm" element={<DatasetAuthPage mode="confirm" />} />
           <Route path="dataset-store/portal/onboarding" element={<PortalOnboardingPage />} />
           <Route path="dataset-store/portal/demand" element={<PortalRoomPage side="demand" />} />
           <Route path="dataset-store/portal/supply" element={<PortalRoomPage side="supply" />} />
           <Route path="dataset-store/portal/control" element={<PortalRoomPage side="control" />} />
           <Route path="dataset-store/contributors/onboarding" element={<MicaOnboardingPage />} />
-          <Route path="dataset-store/contributors/passport" element={<MicaPassportPage />} />
           <Route path="dataset-store/contributors/uprm" element={<MicaUprmPage />} />
           <Route path="dataset-store/buyers/onboarding" element={<MicaBOnboardingPage />} />
-          <Route path="dataset-store/buyers/passport" element={<MicaBPassportPage />} />
           <Route path="dataset-store/buyers/uprm" element={<MicaBUprmPage />} />
           <Route path="dataset-store/mica" element={<Navigate to="/dataset-store/contributors/onboarding" replace />} />
           <Route path="dataset-store/mica/admin" element={<MicaAdminPage />} />
@@ -133,6 +140,12 @@ export default function App() {
           <Route path="dataset-store/uprm/onboarding-complete" element={<UprmBannerPage />} />
           <Route element={<ProductionLayout />}>
             <Route path="dataset-store/uprm" element={<UprmPage />} />
+            <Route path="dataset-store/contributors/passport" element={<MicaPassportPage />} />
+            <Route path="dataset-store/buyers/passport" element={<MicaBPassportPage />} />
+            <Route path="dataset-store/account" element={<AccountHub />} />
+            <Route path="dataset-store/account/profile" element={<AccountHub />} />
+            <Route path="dataset-store/account/bank" element={<AccountHub />} />
+            <Route path="dataset-store/account/settings" element={<AccountHub />} />
             <Route path="dataset-store/os01" element={<OsHubRedirect n="01" />} />
             <Route path="dataset-store/os02" element={<OsHubRedirect n="02" />} />
             <Route path="dataset-store/os03" element={<OsHubRedirect n="03" />} />
@@ -141,8 +154,16 @@ export default function App() {
             <Route path="dataset-store/os06" element={<Os06Page />} />
             <Route path="dataset-store/os07" element={<Os07Page />} />
             <Route path="dataset-store/os08" element={<Os08Page />} />
+            <Route path="dataset-store/os08/blueprint" element={<BlueprintPage />} />
+            <Route path="dataset-store/contributors/blueprint" element={<BlueprintPage />} />
             <Route path="dataset-store/os09" element={<Os09Page />} />
+            <Route path="dataset-store/os09/invoice" element={<InvoicePage />} />
             <Route path="dataset-store/os10" element={<Os10Page />} />
+            <Route path="dataset-store/os10/evidence" element={<EvidencePage />} />
+            <Route path="dataset-store/os10/certificates" element={<CertificatesPage />} />
+            <Route path="dataset-store/os10/review" element={<AdminReviewPage />} />
+            <Route path="dataset-store/contributors/evidence" element={<EvidencePage />} />
+            <Route path="dataset-store/contributors/certificates" element={<CertificatesPage />} />
           </Route>
           <Route path="dataset-store/capture-guide" element={<Navigate to="/video-to-cash" replace />} />
           <Route path="dataset-store/revenue-model" element={<Navigate to="/revenue-model" replace />} />
@@ -184,6 +205,7 @@ export default function App() {
             <Route path="sitemap" element={<SitemapPage />} />
             <Route path="architecture" element={<ArchitecturePage />} />
             <Route path="readiness" element={<ProductionReadinessPage />} />
+            <Route path="readiness/dataset-store" element={<Navigate to="/dataset-store/readiness" replace />} />
             <Route path="production" element={<Navigate to="/readiness" replace />} />
             <Route
               path="trust"

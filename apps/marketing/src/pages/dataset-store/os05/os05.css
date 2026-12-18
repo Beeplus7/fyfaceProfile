@@ -1,49 +1,73 @@
 .px-os05 {
-  --ink: #050505;
+  --ink: #0b0b1e;
   --yellow: #ffe600;
   --mint: #8fff4a;
   --teal: #00e5c0;
   --orange: #ff8a00;
+  --purple: #8b5cf6;
   --line: rgba(255, 255, 255, 0.12);
-  background: #050505;
-  color: #fff;
+  color: #f6f3ff;
   font-family: Inter, system-ui, sans-serif;
 }
+.px-os05 .font-head,
 .px-os05 .font-display {
   font-family: Poppins, Inter, sans-serif;
+  letter-spacing: -0.02em;
 }
 .px-os05 .font-mono2 {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 .px-os05 .grad-text {
-  background: linear-gradient(90deg, var(--mint), var(--teal), var(--yellow), var(--orange));
+  background: linear-gradient(90deg, var(--mint), var(--teal), #8b5cf6);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .px-os05 .grad-bar {
-  background: linear-gradient(90deg, var(--mint), var(--teal), var(--yellow), var(--orange));
+  background: linear-gradient(90deg, var(--mint), var(--teal), #8b5cf6);
 }
 .px-os05 .glass {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.1) inset,
+    0 10px 28px rgba(8, 4, 24, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .px-os05 .card {
   border-radius: 24px;
 }
 .px-os05 input[type='range'] {
-  accent-color: var(--yellow);
+  accent-color: var(--mint);
+  width: 100%;
 }
 .px-os05 select,
 .px-os05 input[type='text'],
+.px-os05 input:not([type]),
 .px-os05 textarea {
-  background: #0a0a0a;
+  background: rgba(8, 6, 22, 0.7);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  color: #fff;
+  border-radius: 14px;
+  color: #f6f3ff;
   padding: 0.6rem 0.75rem;
   width: 100%;
+  outline: none;
+}
+.px-os05 .wizard-script select,
+.px-os05 .wizard-script input[type='text'],
+.px-os05 .wizard-script input:not([type]),
+.px-os05 .wizard-script textarea {
+  background: #fff;
+  border: 2px solid rgba(11, 11, 30, 0.15);
+  color: #0b0b1e;
+}
+.px-os05 select:focus,
+.px-os05 input:focus,
+.px-os05 textarea:focus {
+  border-color: var(--mint);
 }
 .px-os05 button {
   cursor: pointer;
@@ -51,4 +75,22 @@
 .px-os05 button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+.px-os05 .btn-lime {
+  background: #8fff4a;
+  color: #0b0b1e;
+  font-weight: 800;
+  border-radius: 16px;
+}
+.px-os05 .btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  font-weight: 700;
+}
+.px-os05 .wizard-script {
+  background: #f6f3ff;
+  color: #0b0b1e;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 10px 24px rgba(8, 4, 24, 0.18);
 }

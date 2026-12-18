@@ -69,6 +69,7 @@
       <p>UPRM reads OS 03 Memory + Passport from <code>mica_contributors</code> / <code>mica_buyers</code> (Postgres). Header is <code>Welcome back, {displayName}</code> plus <code>MF-XXXX</code> and Active. Never Demo User.</p>
       <p>Fields: display name, MF-XXXX, PDID (Not Created / Created / Verified), MICA consent (Not Signed / Signed + timestamp + licence version), skills / trades, location, availability, languages, onboarding completed_at.</p>
       <p>If onboarding is not complete: “Complete onboarding to unlock” and Resume Onboarding returns to the exact one-question-at-a-time step. If complete: full UPRM.</p>
+      <p>Known: locked MICA / MICA-B companion shells still cache the in-progress chat in the browser so the one-question UI can resume. Empty cache hydrates from <code>mica_contributors</code> / <code>mica_buyers</code>. UPRM and OS 04–10 never use that cache as a data source — they read Postgres only.</p>
       <p>Companion memory: task accepted, upload, QA pass, packaged, delivered, paid, certified write to <code>uprm_events</code> and the OS 03 timeline.</p>
       <p>Shared views use MF-XXXX + codes only. Never legalName, phone, email, address, face, or raw video bytes.</p>
     </div>

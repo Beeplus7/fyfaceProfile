@@ -71,6 +71,8 @@ A second product on the same domain, not a form inside Profile OS.
 - Method: Guide the objective. Preserve the human behaviour. Validate the evidence.
 - MICA = MyFace Intelligent Capture Assistant. Chat on the front. Structured memory on the back.
 - Critical flip: onboarding creates Memory; Memory feeds UPRM; UPRM with no memory is an empty dashboard.
+- Known: locked MICA / MICA-B shells cache the companion chat locally so resume works; empty cache hydrates from Postgres. UPRM does not read that cache.
+- Password reset: POST mf_request_reset queues mf_outbound_mail (1 hour token). Send with scripts/send-mf-mail.mjs + RESEND_API_KEY. Confirm at /dataset-store/reset/confirm?token=
 - Five memories: Identity, Skill, Environment+Equipment, Consent, Quality.
 - Ten companion phases from registration through eligible commercial assignments.
 - Pay is never guaranteed. Eligible licensed hours only. Connecting a payout method is not a forecast.

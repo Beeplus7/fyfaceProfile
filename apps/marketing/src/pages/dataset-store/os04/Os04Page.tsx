@@ -33,9 +33,80 @@ import {
 } from '../../../lib/os04/db';
 import { runMatching } from '../../../lib/os04/matching';
 import { SKILLS, PIPELINE_UI, type Mount, type Os04Contributor, type PipelineVideo, type Skill, type TaskBrief } from '../../../lib/os04/schema';
+import { SEED_BRIEFS, SEED_CONTRIBUTORS, SEED_VIDEOS } from '../../../lib/os04/seed';
+import SaveProgressButton from '../shared/SaveProgressButton';
 import './os04.css';
 
 const STAGES = [...PIPELINE_UI];
+const FUNNEL_COLORS = ['#8B5CF6', '#7C6AE8', '#5B7DEF', '#3B82F6', '#00E5C0', '#2EE0A8', '#8FFF4A', '#B8F24A', '#D4E600', '#FFE600', '#FFC400', '#FF8A00'];
+
+function PipelineFunnel({
+  videos,
+  onOpen,
+}: {
+  videos: { status: string }[];
+  onOpen: (stage: string) => void;
+}) {
+  const at = STAGES.map((s) => videos.filter((v) => v.status === s).length);
+  const reached = STAGES.map((_, i) => at.slice(i).reduce((sum, n) => sum + n, 0));
+  const maxAt = Math.max(1, ...at);
+  const maxReached = Math.max(1, reached[0] || 0);
+  const total = at.reduce((sum, n) => sum + n, 0);
+  const paidKeep = total ? Math.round((at[at.length - 1] / maxReached) * 100) : 0;
+
+  return (
+    <article className="glass card mt-4 overflow-hidden p-5 sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-head text-xl">Pipeline funnel</h2>
+          <p className="mt-1 text-xs text-[#8E86AD]">Requested → Paid · bar height is videos in that stage · click to open Pipeline</p>
+        </div>
+        <div className="text-right">
+          <p className="font-head text-2xl leading-none">{total}</p>
+          <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8E86AD]">{paidKeep}% held through to Paid</p>
+        </div>
+      </div>
+
+      <div className="mt-6 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-12">
+        {STAGES.map((s, i) => {
+          const n = at[i];
+          const h = Math.max(n ? 12 : 4, Math.round((n / maxAt) * 112));
+          return (
+            <button key={s} type="button" onClick={() => onOpen(s)} className="group flex min-w-0 flex-col items-center gap-2">
+              <span className="text-sm font-extrabold tabular-nums">{n}</span>
+              <span className="flex h-28 w-full items-end justify-center rounded-2xl bg-white/[0.04] px-1 pb-1">
+                <span
+                  className="w-full rounded-xl transition-[height] duration-300 group-hover:opacity-90"
+                  style={{ height: h, background: FUNNEL_COLORS[i] }}
+                />
+              </span>
+              <span className="min-h-[2.2rem] text-center text-[10px] font-bold leading-tight text-[#B9B0D6]">{s}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-6 space-y-1.5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8E86AD]">Reached this stage or later</p>
+        {STAGES.map((s, i) => {
+          const pct = Math.max(6, (reached[i] / maxReached) * 100);
+          const keep = i === 0 ? 100 : Math.round((reached[i] / Math.max(reached[i - 1], 1)) * 100);
+          return (
+            <button key={s} type="button" onClick={() => onOpen(s)} className="flex w-full items-center gap-3 text-left">
+              <span className="w-[5.75rem] flex-none text-[11px] font-bold text-[#B9B0D6]">{s}</span>
+              <span className="funnel-bar min-w-0 flex-1">
+                <span className="funnel-fill" style={{ width: `${pct}%`, background: FUNNEL_COLORS[i] }}>
+                  {reached[i]}
+                </span>
+              </span>
+              <span className="w-10 flex-none text-right text-[11px] font-bold text-white/70">{keep}%</span>
+            </button>
+          );
+        })}
+      </div>
+    </article>
+  );
+}
 
 export default function Os04Page() {
   const [sp] = useSearchParams();
@@ -58,6 +129,9 @@ export default function Os04Page() {
   const [statusFilter, setStatusFilter] = useState('All');
   const roleFromUrl = sp.get('role') === 'contributor' ? 'contributor' : 'buyer';
   const [viewMode, setViewMode] = useState<'buyer' | 'contributor'>(roleFromUrl);
+  useEffect(() => {
+    setViewMode(roleFromUrl);
+  }, [roleFromUrl]);
   const [rejectFor, setRejectFor] = useState('');
   const [rejectReason, setRejectReason] = useState('Hands not visible at 01:23');
   const [notice, setNotice] = useState('');
@@ -77,13 +151,17 @@ export default function Os04Page() {
     environment: 'Kitchen',
   });
 
-  const briefs = briefsRaw.map((b) => {
+  const polish = briefsRaw.length === 0 && videosRaw.length === 0;
+  const briefSrc = polish ? SEED_BRIEFS : briefsRaw;
+  const contribSrc = polish ? SEED_CONTRIBUTORS : contribsRaw;
+  const videoSrc = polish ? SEED_VIDEOS : videosRaw;
+  const briefs = briefSrc.map((b) => {
     const ui = briefToUi(b);
     if (viewMode === 'contributor') return { ...ui, buyerCompany: '' };
     return ui;
   });
-  const contribs = contribsRaw.map(contributorToUi);
-  const videos = videosRaw.map(videoToUi);
+  const contribs = contribSrc.map(contributorToUi);
+  const videos = videoSrc.map(videoToUi);
 
   async function reloadRecords() {
     const [b, c, v] = await Promise.all([getTaskBriefs(), getContributorTags(), getPipeline()]);
@@ -196,7 +274,7 @@ export default function Os04Page() {
     setNotice('Matching re-run — filters re-evaluated against current specs and contributor tags.');
   }
 
-  const selectedRaw = briefsRaw.find((b) => b.id === selectedBriefId) || briefsRaw[0];
+  const selectedRaw = briefSrc.find((b) => b.id === selectedBriefId) || briefSrc[0];
   const selectedBrief = briefs.find((b) => b.id === selectedBriefId) || briefs[0];
   const effectiveBrief = selectedBrief
     ? { ...selectedBrief, qaMin: qaOverride ?? selectedBrief.qaMin, mount: mountOverride || selectedBrief.mount, countries: countryOverride ? [countryOverride] : selectedBrief.countries }
@@ -204,12 +282,12 @@ export default function Os04Page() {
 
   const engine = useMemo(() => {
     if (!selectedRaw) return null;
-    return runMatching(selectedRaw, contribsRaw, {
+    return runMatching(selectedRaw, contribSrc, {
       qaMin: qaOverride ?? undefined,
       mount: mountOverride || undefined,
       countries: countryOverride ? [countryOverride] : undefined,
     });
-  }, [selectedRaw, contribsRaw, qaOverride, mountOverride, countryOverride]);
+  }, [selectedRaw, contribSrc, qaOverride, mountOverride, countryOverride]);
 
   const matchResults = useMemo(() => {
     if (!engine) return [];
@@ -218,7 +296,7 @@ export default function Os04Page() {
     const hiddenBy = new Map(engine.notShown.map((x) => [x.contributor.id, x]));
     return contribs
       .map((c) => {
-        const id = contribsRaw.find((r) => r.contributorCode === c.id)?.id;
+        const id = contribSrc.find((r) => r.contributorCode === c.id)?.id;
         if (id && eligibleIds.has(id)) return { ...c, failed: '', status: 'Eligible', eligible: true };
         const lock = id ? lockedBy.get(id) : undefined;
         if (lock) return { ...c, failed: lock.todo, status: `Locked - ${lock.todo}`, eligible: false, locked: true };
@@ -227,7 +305,7 @@ export default function Os04Page() {
         return { ...c, failed: '', status: 'Eligible', eligible: true };
       })
       .filter((c) => !('hidden' in c && c.hidden));
-  }, [engine, contribs, contribsRaw]);
+  }, [engine, contribs, contribSrc]);
 
   const funnel = engine ? engine.funnel.map((s) => s.countAfter) : [contribs.length];
   const eligible = matchResults.filter((m) => m.eligible);
@@ -264,53 +342,66 @@ export default function Os04Page() {
   ];
 
   return (
-    <div data-safe-area-inset-root className="px-os04 px-exchange-root relative min-h-[100dvh] overflow-x-clip text-white" style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)' }}>
-      <div className="px-glow px-os04-scene" aria-hidden>
-        <span className="px-g1" />
-        <span className="px-g2" />
-        <span className="px-g3" />
-        <span className="px-eraser" />
-      </div>
-      <header data-safe-area-sticky-top style={{ top: 'var(--safe-area-inset-top)' }} className="sticky z-30 bg-[#050505]/55 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap gap-3 items-center justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-[8px] grad-bg flex items-center justify-center text-black font-black text-xl shrink-0">M</div>
-            <div className="min-w-0">
-              <p className="mono text-[10px] tracking-[0.22em] text-[#FFE600]">MYFACE × AIKOVA</p>
-              <p className="font-bold leading-tight truncate">
-                MyFace OS 04 <span className="text-white/50 font-medium hidden sm:inline">— Task + Matching + Pipeline</span>
-              </p>
-            </div>
+    <div className="px-os04 relative">
+      <main className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6">
+        <p className="text-[11px] font-bold tracking-[0.18em] text-white/60">OS 04 · TASKS · MATCHING + PIPELINE</p>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="font-head text-[clamp(1.6rem,3.4vw,2.35rem)] leading-tight">Task floor</h1>
+            <p className="mt-1 max-w-xl text-sm text-[#B9B0D6]">
+              One database, two views. Accept a brief, then open studio. Eligible credits only — spend-only, no cash-out.
+            </p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="mono text-[11px] px-2 py-1 rounded-[6px] card-inner hidden md:inline">ONE DATABASE · TWO VIEWS</span>
-            <button onClick={loadDemo} disabled={busy} className="bg-[#FFE600] text-black font-bold px-3 py-2 rounded-[8px] text-sm disabled:opacity-50">
-              {busy ? 'Saving…' : 'Load demo data'}
+          <div className="flex flex-wrap items-center gap-2">
+            <SaveProgressButton
+              snapshot={{
+                os: 'OS 04',
+                stage: 'brief',
+                title: `${selectedBriefId} • Brief saved`,
+                desc: `${selectedBrief?.taskName || 'Task'} — ${(selectedBrief?.countries || []).join(', ') || 'location open'}. ${selectedBrief?.environment || 'Brief in progress'}.`,
+                videoId: selectedBriefId,
+                taskName: selectedBrief?.taskName || 'Task brief',
+                contributorCode: '',
+                href: '/dataset-store/os04',
+              }}
+            />
+            {polish ? (
+              <span className="rounded-full px-3 py-1.5 text-[11px] font-extrabold tracking-wider" style={{ background: 'rgba(255,230,0,.16)', color: '#FFE600' }}>
+                Preview
+              </span>
+            ) : (
+              <span className="hidden rounded-full border border-white/12 px-3 py-1.5 text-[11px] font-bold text-white/55 md:inline">Live · one record · two views</span>
+            )}
+            <button type="button" onClick={loadDemo} disabled={busy} className="btn-ghost px-4 py-2 text-sm disabled:opacity-50">
+              {busy ? 'Saving…' : polish ? 'Save preview to Postgres' : 'Load demo data'}
             </button>
           </div>
         </div>
-      </header>
 
-      <main className="relative z-[1] max-w-[1440px] mx-auto px-4 sm:px-6 py-5 pb-16">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {navMeta.map((s) => (
-            <div key={s.l} className="card-inner p-3.5">
-              <div className="flex items-center gap-2 mb-1">
-                <s.Icon size={14} className="text-[#FFE600]" />
-                <span className="mono text-[10px] uppercase tracking-[0.16em] text-white/45">{s.l}</span>
+            <div key={s.l} className="glass card p-4">
+              <div className="mb-1 flex items-center gap-2">
+                <s.Icon size={14} className="text-[#8FFF4A]" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8E86AD]">{s.l}</span>
               </div>
-              <p className="font-bold text-sm truncate">{s.v}</p>
+              <p className="truncate text-sm font-bold">{s.v}</p>
             </div>
           ))}
         </div>
-        <div className="glass card nav-track no-scrollbar mb-5">
+        <div className="glass card nav-track no-scrollbar mt-4 mb-5">
           {tabs.map(([id, label]) => (
             <button key={id} type="button" onClick={() => setTab(id)} className={tab === id ? 'is-on' : ''}>
               {label}
             </button>
           ))}
         </div>
-        {apiError && <div className="glass card p-4 mb-4 text-sm text-amber-200">{apiError}</div>}
+        {apiError && (
+          <div className="glass card mb-4 p-4 text-sm text-amber-200">
+            {polish ? 'Postgres REST unavailable — showing seed preview so the floor is fully populated. ' : ''}
+            {apiError}
+          </div>
+        )}
         {notice && (
           <div className="glass card p-4 mb-4 flex justify-between gap-3 text-sm">
             <span>{notice}</span>
@@ -329,12 +420,10 @@ export default function Os04Page() {
 
         {tab === 'overview' && (
           <>
-            <h1 className="display text-[clamp(2rem,5vw,3.6rem)] leading-[0.95]">
-              Factory floor,
-              <br />
-              <span className="grad">one source of truth.</span>
-            </h1>
-            <p className="text-white/70 mt-3 max-w-[720px]">Intelligence before production. Guidance during production. Validated data after production. Guide the objective. Preserve the human behaviour. Validate the evidence.</p>
+            <h2 className="font-head mt-2 text-[clamp(1.35rem,2.6vw,1.85rem)] leading-tight">
+              One source of truth
+            </h2>
+            <p className="mt-2 max-w-[720px] text-sm text-[#B9B0D6]">Guide the objective. Preserve the human behaviour. Validate the evidence. Buyer and contributor read the same record.</p>
 
             <div className="glass card p-4 sm:p-5 mt-6">
               <h2 className="font-bold mb-3">Floor summary</h2>
@@ -351,7 +440,7 @@ export default function Os04Page() {
                 ].map((s, i) => (
                   <div key={s.l} className="card-inner p-3.5 slide" style={{ animationDelay: `${i * 40}ms` }}>
                     <p className="mono text-[10px] uppercase tracking-[0.14em] text-white/45">{s.l}</p>
-                    <p className="display text-2xl sm:text-3xl mt-1">{s.v}</p>
+                    <p className="font-head text-2xl sm:text-3xl mt-1">{s.v}</p>
                     <p className="text-xs text-white/45 mt-1">{s.sub}</p>
                   </div>
                 ))}
@@ -364,7 +453,7 @@ export default function Os04Page() {
                 <div>
                   <p className="font-bold">Bottleneck alert</p>
                   <p className="text-sm text-white/70">
-                    Jollof request: only {eligible.length} matched for the selected brief, need {effectiveBrief?.needContributors || 30} contributors — widen countries or lower QA from {effectiveBrief?.qaMin} to {Math.max(80, (effectiveBrief?.qaMin || 90) - 5)}.
+                    {effectiveBrief?.taskName || 'Selected brief'}: {eligible.length} matched, need {effectiveBrief?.needContributors || 30} contributors — widen countries or lower QA from {effectiveBrief?.qaMin} to {Math.max(80, (effectiveBrief?.qaMin || 90) - 5)}.
                   </p>
                   <button onClick={() => setTab('matching')} className="mt-2 text-sm font-bold underline underline-offset-4">
                     Open Matching Engine →
@@ -373,33 +462,13 @@ export default function Os04Page() {
               </div>
             </div>
 
-            <div className="glass card p-4 sm:p-6 mt-4">
-              <div className="flex justify-between flex-wrap gap-2">
-                <h2 className="font-bold text-lg">Pipeline funnel</h2>
-                <span className="mono text-xs text-white/50">REQUESTED → PAID</span>
-              </div>
-              <div className="flex flex-wrap gap-1.5 mt-4">
-                {STAGES.map((s, i) => {
-                  const n = videos.filter((v) => v.status === s).length;
-                  return (
-                    <div key={s} className="card-inner flex-1 min-w-[92px] p-2.5">
-                      <div className="h-2 rounded-full grad-bg opacity-90" style={{ width: `${Math.min(100, 20 + i * 7)}%` }} />
-                      <p className="mono text-[10px] mt-2 text-white/60">{s.toUpperCase()}</p>
-                      <p className="font-bold">
-                        {n} <span className="text-white/40 text-xs font-normal">videos</span>
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="flex flex-wrap gap-2 mt-5">
-                {STAGES.map((s) => (
-                  <button key={s} onClick={() => { setStatusFilter(s); setTab('pipeline'); }} className="text-xs px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20">
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PipelineFunnel
+              videos={videos}
+              onOpen={(s) => {
+                setStatusFilter(s);
+                setTab('pipeline');
+              }}
+            />
 
             <div className="grid md:grid-cols-2 gap-4 mt-4">
               <div className="glass card p-5">
@@ -432,10 +501,10 @@ export default function Os04Page() {
           <>
             <div className="flex flex-wrap justify-between gap-3 items-end">
               <div>
-                <h1 className="display text-[clamp(2rem,4vw,3.2rem)]">Task Briefs</h1>
+                <h2 className="font-head text-[clamp(1.35rem,2.6vw,1.85rem)]">Task Briefs</h2>
                 <p className="text-white/60 text-sm mt-1">Buyer Memory → Task Brief → Matching → UPRM</p>
               </div>
-              <button onClick={() => setShowForm(!showForm)} className="bg-[#FFE600] text-black font-bold px-4 py-2.5 rounded-xl flex gap-2 items-center">
+              <button onClick={() => setShowForm(!showForm)} className="btn-lime flex items-center gap-2 px-4 py-2.5 text-sm">
                 <Plus size={18} /> New Task Brief
               </button>
             </div>
@@ -470,7 +539,7 @@ export default function Os04Page() {
                   </select>
                 </label>
                 <label>
-                  <span className="mono text-xs text-white/60">PAY PER VIDEO (£) — ELIGIBLE PAY</span>
+                  <span className="mono text-xs text-white/60">ELIGIBLE MFC PER CLIP — SPEND-ONLY</span>
                   <input type="number" min={1} value={form.payPerVideo} onChange={(e) => setForm({ ...form, payPerVideo: Number(e.target.value) })} />
                 </label>
                 <label>
@@ -501,7 +570,7 @@ export default function Os04Page() {
                   <span className="mono text-xs text-white/60">DEADLINE</span>
                   <input value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} />
                 </label>
-                <button disabled={busy} className="sm:col-span-2 lg:col-span-3 bg-[#FFE600] text-black font-bold py-3 rounded-xl disabled:opacity-50">
+                <button disabled={busy} className="btn-lime sm:col-span-2 lg:col-span-3 py-3 disabled:opacity-50">
                   {busy ? 'Saving…' : 'Create brief & auto-run matching'}
                 </button>
               </form>
@@ -525,7 +594,7 @@ export default function Os04Page() {
               {filteredBriefs.map((b) => (
                 <article key={b.id} onClick={() => { setSelectedBriefId(b.id); setTab('matching'); }} className="glass card p-5 cursor-pointer hover:border-[#FFE600]/60 slide">
                   <div className="flex justify-between gap-2">
-                    <span className="mono text-[11px] px-2 py-1 rounded-full bg-[#FFE600] text-black font-bold">{b.skill?.toUpperCase()}</span>
+                    <span className="rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-wider" style={{ background: 'rgba(255,230,0,.16)', color: '#FFE600' }}>{b.skill?.toUpperCase()}</span>
                     <span className="mono text-xs text-white/50">{b.id}</span>
                   </div>
                   <h3 className="font-bold text-lg mt-3 leading-snug">{b.taskName}</h3>
@@ -537,7 +606,7 @@ export default function Os04Page() {
                     <span className="flex gap-1">
                       <MapPin size={15} /> {(b.countries || []).join(' / ')}
                     </span>
-                    <span>💰 £{b.payPerVideo}/video</span>
+                    <span>{b.payPerVideo} MFC eligible / clip</span>
                     <span>
                       🎯 L{b.levelMin}+ · QA {b.qaMin}
                     </span>
@@ -575,7 +644,7 @@ export default function Os04Page() {
 
         {tab === 'matching' && (
           <>
-            <h1 className="display text-[clamp(2rem,4vw,3.2rem)]">Matching Engine</h1>
+            <h2 className="font-head text-[clamp(1.35rem,2.6vw,1.85rem)]">Matching Engine</h2>
             <p className="text-white/60 text-sm mt-1">7 filters, in order. Adjust the Buyer Spec and watch the pool update instantly.</p>
             <div className="glass card nav-track no-scrollbar mt-4">
               {briefs.map((b) => (
@@ -677,7 +746,7 @@ export default function Os04Page() {
           <>
             <div className="flex flex-wrap justify-between gap-3 items-end">
               <div>
-                <h1 className="display text-[clamp(2rem,4vw,3.2rem)]">Pipeline A–Z</h1>
+                <h2 className="font-head text-[clamp(1.35rem,2.6vw,1.85rem)]">Pipeline A–Z</h2>
                 <p className="text-white/60 text-sm mt-1">One record. Two views. Same truth.</p>
               </div>
               <div className="glass card nav-track no-scrollbar">
@@ -721,7 +790,7 @@ export default function Os04Page() {
                   <article key={v.videoId} className="glass card p-4 slide">
                     <div className="flex justify-between">
                       <span className="mono font-bold">{v.videoId}</span>
-                      <span className="mono text-xs px-2 py-1 rounded-full bg-[#FFE600] text-black font-bold">{v.status}</span>
+                      <span className="rounded-full px-2 py-1 text-[10px] font-extrabold tracking-wider" style={{ background: 'rgba(255,230,0,.16)', color: '#FFE600' }}>{v.status}</span>
                     </div>
                     <p className="font-semibold mt-2 leading-snug">{brief?.taskName || v.taskId}</p>
                     <p className="text-sm text-white/60 mt-1">
@@ -786,7 +855,7 @@ export default function Os04Page() {
 
         {tab === 'admin' && (
           <>
-            <h1 className="display text-[clamp(2rem,4vw,3.2rem)]">Admin Command</h1>
+            <h2 className="font-head text-[clamp(1.35rem,2.6vw,1.85rem)]">Admin Command</h2>
             <div className="grid sm:grid-cols-3 gap-3 mt-5">
               <button onClick={rerunMatching} className="glass card p-5 text-left hover:border-[#FFE600]/60">
                 <RefreshCw />
@@ -848,7 +917,7 @@ export default function Os04Page() {
                 <p key={b.id} className="card-inner text-sm p-3 mt-2 flex justify-between gap-2">
                   <span>{b.taskName}</span>
                   <span className="text-white/50">
-                    {b.needVideos} videos · £{b.payPerVideo} · QA {b.qaMin}
+                    {b.needVideos} videos · {b.payPerVideo} MFC eligible · QA {b.qaMin}
                   </span>
                 </p>
               ))}
@@ -872,7 +941,9 @@ PipelineVideo { videoId, taskId, contributorIdAnonymised, status, qaScore, buyer
             </div>
           )}
         </section>
-        <footer className="mt-8 text-center mono text-[11px] text-white/40">MYFACE PHYSICAL AI DATA EXCHANGE × AIKOVA · OS 04 · INTELLIGENCE BEFORE PRODUCTION</footer>
+        <p className="mt-8 text-center text-xs text-[#8E86AD]">
+          OS 04 task floor · one record, two views. Eligible credits only — spend-only, no cash-out.
+        </p>
       </main>
     </div>
   );

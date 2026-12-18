@@ -70,6 +70,9 @@ export default function UprmPage() {
       setRefreshed(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     } catch (e) {
       setDash(emptyUprmDashboard(requested));
+      if (user) {
+        writeSessionCookie({ role: requested, code: user, displayName: '' });
+      }
       const msg = e instanceof Error ? e.message : 'Could not load UPRM from Postgres';
       const timedOut = /abort|timed out|timeout|failed to fetch/i.test(msg);
       setErr(
@@ -142,7 +145,14 @@ export default function UprmPage() {
       </div>
 
       {showContributorDesk ? (
-        <ContributorDesk dash={dash} onAccept={(id) => void accept(id)} busy={busy} walletOpen={walletOpen} onWalletOpen={setWalletOpen} />
+        <ContributorDesk
+          dash={dash}
+          contributorCode={user || mem?.mfCode || ''}
+          onAccept={(id) => void accept(id)}
+          busy={busy}
+          walletOpen={walletOpen}
+          onWalletOpen={setWalletOpen}
+        />
       ) : null}
 
       {isBuyer || missingUser || locked ? (

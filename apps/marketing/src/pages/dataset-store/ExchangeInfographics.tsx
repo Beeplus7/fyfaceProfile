@@ -1,15 +1,15 @@
 const RAIL = [
   { n: '01', tone: 'yellow', title: 'Explore datasets', body: 'Search first-person work video by trade, language, location and quality.' },
   { n: '02', tone: 'dark', title: 'Request access', body: 'Ask for a pack, a custom collection, or a quote against a capture brief.' },
-  { n: '03', tone: 'dark', title: 'Licence & pay', body: 'Single-lab, multi-lab or exclusive. Consent and blur travel with the file.' },
+  { n: '03', tone: 'dark', title: 'Enquire now', body: 'Single-lab, multi-lab or exclusive. Consent and blur travel with the file.' },
   { n: '04', tone: 'dark', title: 'Download / API', body: 'Approved buyers pull labelled sequences into the training pipeline.' },
   { n: '05', tone: 'lime', title: 'MICA capture', body: 'Contributors follow guided recording. Hands in view. Tools in action.' },
-  { n: '06', tone: 'dark', title: 'Quality & pay', body: 'Review gates the hour. Earnings land in the contributor wallet.' },
+  { n: '06', tone: 'dark', title: 'Quality gate', body: 'Review gates the hour. Eligible licensed hours only — never a forecast.' },
 ];
 
 const DEMAND_STEPS = [
   { n: '01', t: 'SEARCH', d: 'Browse labelled packs' },
-  { n: '02', t: 'QUOTE', d: 'Access or custom collect' },
+  { n: '02', t: 'ENQUIRE', d: 'Access or custom collect' },
   { n: '03', t: 'LICENCE', d: 'Single · multi · exclusive' },
   { n: '04', t: 'TRAIN', d: 'Download approved data' },
 ];

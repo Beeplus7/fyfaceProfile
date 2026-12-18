@@ -51,6 +51,21 @@ export function startMe(seed?: Partial<ContributorMemory>) {
   return saveMe(created);
 }
 
+/** Locked shell still caches locally. Empty cache hydrates from Postgres — not a UPRM data source. */
+export async function hydrateMe(code?: string): Promise<ContributorMemory | null> {
+  const local = loadMe();
+  if (local) return local;
+  if (!supabase || !isSupabaseConfigured) return null;
+  const key = (code || '').trim();
+  if (!key || !/^[A-Za-z0-9-]+$/.test(key)) return null;
+  const { data, error } = await supabase.from('mica_contributors').select('payload').eq('code', key).maybeSingle();
+  if (error || !data?.payload) return null;
+  const payload = data.payload as ContributorMemory;
+  localStorage.setItem(KEY, JSON.stringify(payload));
+  upsertRoster(payload);
+  return payload;
+}
+
 export function resetMe() {
   localStorage.removeItem(KEY);
 }

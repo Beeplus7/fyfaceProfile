@@ -3,15 +3,15 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { ADMIN_NAV, BUYER_NAV, CONTRIBUTOR_NAV, isOs05Blocked, navFor, navHref } from './nav.ts';
+import { ADMIN_NAV, BUYER_NAV, CONTRIBUTOR_NAV, activeNavId, isOs05Blocked, navFor, navHref } from './nav.ts';
 import { dashboardHref, inferProdRole, onboardingPath, roleGuardRedirect, withSession } from './session.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
 test('T1 nav: contributor / buyer / admin have real routes, no hashes', () => {
-  assert.equal(CONTRIBUTOR_NAV.length, 10);
+  assert.equal(CONTRIBUTOR_NAV.length, 11);
   assert.equal(BUYER_NAV.length, 9);
-  assert.equal(ADMIN_NAV.length, 10);
+  assert.equal(ADMIN_NAV.length, 12);
   for (const list of [CONTRIBUTOR_NAV, BUYER_NAV, ADMIN_NAV]) {
     for (const item of list) {
       assert.ok(item.path.startsWith('/'), item.id);
@@ -23,6 +23,12 @@ test('T1 nav: contributor / buyer / admin have real routes, no hashes', () => {
   assert.equal(navFor('admin'), ADMIN_NAV);
   assert.ok(CONTRIBUTOR_NAV.some((i) => i.os05 && i.path.endsWith('/os05')));
   assert.ok(!BUYER_NAV.some((i) => i.path.endsWith('/os05')));
+  assert.equal(CONTRIBUTOR_NAV.find((i) => i.id === 'Account')?.path, '/dataset-store/account/profile');
+  assert.equal(BUYER_NAV.find((i) => i.id === 'Account')?.path, '/dataset-store/account/profile');
+  assert.equal(activeNavId('/dataset-store/contributors/passport', CONTRIBUTOR_NAV), 'Account');
+  assert.equal(activeNavId('/dataset-store/buyers/passport', BUYER_NAV), 'Account');
+  assert.equal(activeNavId('/dataset-store/account/bank', CONTRIBUTOR_NAV), 'Account');
+  assert.equal(activeNavId('/dataset-store/account/settings', BUYER_NAV), 'Account');
 });
 
 test('T1 OS 05 blocks buyers; contributor studio stays open', () => {

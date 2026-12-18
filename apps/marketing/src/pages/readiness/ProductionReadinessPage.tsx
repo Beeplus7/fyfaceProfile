@@ -1030,6 +1030,12 @@ export default function ProductionReadinessPage() {
                 </button>
               ))}
             </div>
+            <Link
+              to="/dataset-store/readiness"
+              className="hidden sm:inline-flex rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-[12px] font-bold text-[#0F172A] shadow-sm hover:bg-[#F8FAFC]"
+            >
+              Dataset Store OS
+            </Link>
             <button
               type="button"
               onClick={exportReport}

@@ -85,6 +85,12 @@ Source: `aikova-receptionist/.../readiness/ProductionReadinessPage.tsx`
 MyFace: `apps/marketing/src/pages/readiness/ProductionReadinessPage.tsx`  
 Route: `/readiness` (alias `/production` → `/readiness`)
 
+**Physical AI Data Exchange (dataset-store)** — same pattern, project-scoped data file:
+- Data: `apps/marketing/src/pages/readiness/datasetStoreReadinessData.ts`
+- UI: `apps/marketing/src/pages/readiness/DatasetStoreReadinessPage.tsx`
+- Local web: `http://127.0.0.1:3000/dataset-store/readiness` (alias `/readiness/dataset-store`)
+- Catalog mirror: `AiKOVA/src/crm/projectReadinessData.ts` (AI Receptionist uses full phases; MyFace tree + dataset-store are split)
+
 **Dual score:**
 - **MVP** — live Vite slice on myfaceprofile (marketing + signup→32-field onboarding→condensed UPRM)
 - **Full Tree** — vs Full Project Tree OS (640 files · Turbo · apps/web PID 1 · 12 tables · 9 bots split · 100 tests)

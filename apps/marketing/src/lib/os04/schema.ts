@@ -333,6 +333,19 @@ export function pendingGates(): MandatoryGates {
   return { privacy: 'Pending', safety: 'Pending', integrity: 'Pending', commercialPermissions: 'Pending' };
 }
 
+/** Stable project reference carried across Capture → QA → Pack → Delivery → Wallet → Legal. */
+export function projectRefFor(taskId: string, videoId: string): string {
+  const t = (taskId || 'TASK').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 16);
+  const v = (videoId || 'VID').replace(/[^a-zA-Z0-9-]/g, '').slice(0, 16);
+  return `PRJ-${t}-${v}`;
+}
+
+export function readProjectRef(video: PipelineVideo): string {
+  const meta = video.metadataJson?.projectRef;
+  if (typeof meta === 'string' && meta.trim()) return meta.trim();
+  return projectRefFor(video.taskId, video.videoId);
+}
+
 export function validateTaskBrief(data: Partial<TaskBrief>): string[] {
   const err: string[] = [];
   if (!data.taskName?.trim()) err.push('taskName required');

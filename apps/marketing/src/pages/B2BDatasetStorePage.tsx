@@ -2,12 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Search,
-  ShoppingCart,
   Play,
   X,
-  Plus,
   Check,
-  Wallet,
   MapPin,
   Star,
   Clock,
@@ -17,8 +14,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
-  createDatasetOrder,
-  createPayoutRequest,
   createSupplierListing,
   deleteSupplierListing,
   listCatalog,
@@ -54,19 +49,27 @@ type Dataset = {
 };
 
 const DATASETS: Dataset[] = [
-  {id:"d1",title:"500 hrs Tailor Sewing — Aso-Ebi + Agbada",category:"Tailor",type:"Recorded",badge:"RECORDED $60/hr",priceHr:60,total:30000,hours:500,pros:124,quality:96,languages:"Yoruba / Pidgin / English",hands:82,blurred:18,seller:"AYO'S TAILORS",trust:4.9,location:"Lagos + Oldham",emoji:"🧵",gradient:"linear-gradient(135deg,#8FFF4A,#00E5C0)",labels:["[00:01] hand reaches for towel, folds left to right","[00:09] needle guides ankara seam, presser foot down"],buyers:"Figure AI · Dyna"},
-  {id:"d2",title:"Mechanic EV — Tesla BMS Diagnostics + Battery Swap",category:"Mechanic",type:"Live Capture",badge:"LIVE CAPTURE $50/hr",priceHr:50,total:25000,hours:500,pros:86,quality:97,languages:"English / Pidgin",hands:91,blurred:9,seller:"EV WORKS MANCHESTER",trust:4.8,location:"Manchester",emoji:"🔋",gradient:"linear-gradient(135deg,#1A7CFF,#00E5C0)",labels:["[00:01] technician lifts BMS cover with torque driver","[00:12] multimeter probes cell group, reading checked"],buyers:"Physical Intelligence · Troveo"},
-  {id:"d3",title:"Chef — Jollof, Suya + Small-Chop Service",category:"Chef",type:"Recorded",badge:"RECORDED $60/hr",priceHr:60,total:18000,hours:300,pros:98,quality:95,languages:"Yoruba / Hausa / English",hands:88,blurred:12,seller:"LAGOS KITCHEN COLLECTIVE",trust:4.9,location:"Lagos",emoji:"🍲",gradient:"linear-gradient(135deg,#FFE600,#FF8A00)",labels:["[00:01] hand stirs tomato base, steam rises","[00:08] spoon tastes broth, adjusts seasoning"],buyers:"Scale AI · Encord"},
-  {id:"d4",title:"Builder — Block Laying, Plaster + Scaffold Work",category:"Builder",type:"Live Capture",badge:"LIVE CAPTURE $50/hr",priceHr:50,total:20000,hours:400,pros:74,quality:94,languages:"Pidgin / English",hands:94,blurred:6,seller:"ABUJA BUILD CREW",trust:4.7,location:"Abuja",emoji:"🧱",gradient:"linear-gradient(135deg,#FF8A00,#FFE600)",labels:["[00:01] trowel spreads mortar in a straight bed","[00:10] block set, level checked both ways"],buyers:"Kinetic Blocks · Surge AI"},
-  {id:"d5",title:"Braider — Knotless, Cornrows + Wig Install",category:"Tailor",type:"Recorded",badge:"RECORDED $60/hr",priceHr:60,total:12000,hours:200,pros:112,quality:96,languages:"Igbo / English",hands:97,blurred:3,seller:"OLDHAM BRAID STUDIO",trust:5.0,location:"Oldham",emoji:"💇🏾",gradient:"linear-gradient(135deg,#00E5C0,#1A7CFF)",labels:["[00:01] fingers part hair into clean sections","[00:07] braid tension even, feed-in added"],buyers:"Mercor · Defined.ai"},
-  {id:"d6",title:"Farmer — Cassava Harvest, Peeling + Processing",category:"Farmer",type:"Recorded",badge:"RECORDED $60/hr",priceHr:60,total:15000,hours:250,pros:68,quality:93,languages:"Igbo / Pidgin",hands:89,blurred:11,seller:"ENUGU FARM NETWORK",trust:4.8,location:"Accra + Enugu",emoji:"🌾",gradient:"linear-gradient(135deg,#8FFF4A,#FFE600)",labels:["[00:01] hand pulls cassava stem, root lifted","[00:09] peeler removes skin in long strokes"],buyers:"Troveo · Scale AI"},
-  {id:"d7",title:"Barber — Fades, Line-Ups + Hot-Towel Shave",category:"Barber",type:"Live Capture",badge:"LIVE CAPTURE $50/hr",priceHr:50,total:10000,hours:200,pros:76,quality:95,languages:"English / Yoruba",hands:93,blurred:7,seller:"OLDHAM FADE HOUSE",trust:4.9,location:"Oldham",emoji:"💈",gradient:"linear-gradient(135deg,#050505,#1A7CFF)",labels:["[00:01] clipper moves upward, fade blended","[00:08] razor defines hairline, brush clears"],buyers:"Dyna · Figure AI"},
-  {id:"d8",title:"Tailor Bundle — 1,000 hrs Sewing + Pattern Cutting",category:"Tailor",type:"Bundle",badge:"BUNDLE $100k",priceHr:100,total:100000,hours:1000,pros:210,quality:97,languages:"Yoruba / English",hands:85,blurred:15,seller:"MYFACE ATELIER NETWORK",trust:4.9,location:"Lagos + Oldham",emoji:"✂️",gradient:"linear-gradient(135deg,#FF8A00,#1A7CFF)",labels:["[00:01] pattern chalked on ankara, scissors cut","[00:14] seam pinned, machine stitch started"],buyers:"Figure AI · Physical Intelligence"},
-  {id:"d9",title:"Language — Yoruba Market Talk + Cooking Narration",category:"Language",type:"Language",badge:"LANGUAGE $120/hr",priceHr:120,total:12000,hours:100,pros:42,quality:98,languages:"Yoruba / English",hands:76,blurred:24,seller:"YORUBA VOICE LAB",trust:4.9,location:"Lagos",emoji:"🗣️",gradient:"linear-gradient(135deg,#00E5C0,#FFE600)",labels:["[00:01] speaker names ingredients in Yoruba","[00:06] repeats phrase, then English gloss"],buyers:"Mercor · Encord"},
-  {id:"d10",title:"Mechanic Bundle — 1,000 hrs EV + Engine Rebuild",category:"Mechanic",type:"Bundle",badge:"BUNDLE $100k",priceHr:100,total:100000,hours:1000,pros:145,quality:96,languages:"English / Hausa",hands:90,blurred:10,seller:"NAIROBI + MANCHESTER GARAGE",trust:4.8,location:"Nairobi + Manchester",emoji:"🔧",gradient:"linear-gradient(135deg,#1A7CFF,#8FFF4A)",labels:["[00:01] socket removes engine mount bolts","[00:11] gasket inspected, surface cleaned"],buyers:"Defined.ai · Kinetic Blocks"},
-  {id:"d11",title:"Chef Bundle — 1,000 hrs West African + UK Kitchens",category:"Chef",type:"Bundle",badge:"BUNDLE $100k",priceHr:100,total:100000,hours:1000,pros:180,quality:95,languages:"Hausa / Yoruba / English",hands:87,blurred:13,seller:"CHEF COLLECTIVE UK + NG",trust:4.9,location:"Lagos + Manchester",emoji:"👨🏾‍🍳",gradient:"linear-gradient(135deg,#FFE600,#00E5C0)",labels:["[00:01] knife dices onion, board wiped","[00:08] pan deglazed, stock added"],buyers:"Surge AI · Scale AI"},
-  {id:"d12",title:"Language — Swahili + Pidgin Work Talk",category:"Language",type:"Language",badge:"LANGUAGE $120/hr",priceHr:120,total:9600,hours:80,pros:38,quality:94,languages:"Swahili / Pidgin / English",hands:72,blurred:28,seller:"NAIROBI VOICE LAB",trust:4.8,location:"Nairobi",emoji:"🎙️",gradient:"linear-gradient(135deg,#8FFF4A,#1A7CFF)",labels:["[00:01] speaker greets customer in Swahili","[00:07] work instruction repeated in Pidgin"],buyers:"Troveo · Mercor"},
+  {id:"d1",title:"500 hrs Tailor Sewing — Aso-Ebi + Agbada",category:"Tailor",type:"Recorded",badge:"RECORDED",priceHr:60,total:30000,hours:500,pros:124,quality:96,languages:"Yoruba / Pidgin / English",hands:82,blurred:18,seller:"AYO'S TAILORS",trust:4.9,location:"Lagos + Oldham",emoji:"🧵",gradient:"linear-gradient(135deg,#8FFF4A,#00E5C0)",labels:["[00:01] hand reaches for towel, folds left to right","[00:09] needle guides ankara seam, presser foot down"],buyers:"Figure AI · Dyna"},
+  {id:"d2",title:"Mechanic EV — Tesla BMS Diagnostics + Battery Swap",category:"Mechanic",type:"Live Capture",badge:"LIVE CAPTURE",priceHr:50,total:25000,hours:500,pros:86,quality:97,languages:"English / Pidgin",hands:91,blurred:9,seller:"EV WORKS MANCHESTER",trust:4.8,location:"Manchester",emoji:"🔋",gradient:"linear-gradient(135deg,#1A7CFF,#00E5C0)",labels:["[00:01] technician lifts BMS cover with torque driver","[00:12] multimeter probes cell group, reading checked"],buyers:"Physical Intelligence · Troveo"},
+  {id:"d3",title:"Chef — Jollof, Suya + Small-Chop Service",category:"Chef",type:"Recorded",badge:"RECORDED",priceHr:60,total:18000,hours:300,pros:98,quality:95,languages:"Yoruba / Hausa / English",hands:88,blurred:12,seller:"LAGOS KITCHEN COLLECTIVE",trust:4.9,location:"Lagos",emoji:"🍲",gradient:"linear-gradient(135deg,#FFE600,#FF8A00)",labels:["[00:01] hand stirs tomato base, steam rises","[00:08] spoon tastes broth, adjusts seasoning"],buyers:"Scale AI · Encord"},
+  {id:"d4",title:"Builder — Block Laying, Plaster + Scaffold Work",category:"Builder",type:"Live Capture",badge:"LIVE CAPTURE",priceHr:50,total:20000,hours:400,pros:74,quality:94,languages:"Pidgin / English",hands:94,blurred:6,seller:"ABUJA BUILD CREW",trust:4.7,location:"Abuja",emoji:"🧱",gradient:"linear-gradient(135deg,#FF8A00,#FFE600)",labels:["[00:01] trowel spreads mortar in a straight bed","[00:10] block set, level checked both ways"],buyers:"Kinetic Blocks · Surge AI"},
+  {id:"d5",title:"Braider — Knotless, Cornrows + Wig Install",category:"Tailor",type:"Recorded",badge:"RECORDED",priceHr:60,total:12000,hours:200,pros:112,quality:96,languages:"Igbo / English",hands:97,blurred:3,seller:"OLDHAM BRAID STUDIO",trust:5.0,location:"Oldham",emoji:"💇🏾",gradient:"linear-gradient(135deg,#00E5C0,#1A7CFF)",labels:["[00:01] fingers part hair into clean sections","[00:07] braid tension even, feed-in added"],buyers:"Mercor · Defined.ai"},
+  {id:"d6",title:"Farmer — Cassava Harvest, Peeling + Processing",category:"Farmer",type:"Recorded",badge:"RECORDED",priceHr:60,total:15000,hours:250,pros:68,quality:93,languages:"Igbo / Pidgin",hands:89,blurred:11,seller:"ENUGU FARM NETWORK",trust:4.8,location:"Accra + Enugu",emoji:"🌾",gradient:"linear-gradient(135deg,#8FFF4A,#FFE600)",labels:["[00:01] hand pulls cassava stem, root lifted","[00:09] peeler removes skin in long strokes"],buyers:"Troveo · Scale AI"},
+  {id:"d7",title:"Barber — Fades, Line-Ups + Hot-Towel Shave",category:"Barber",type:"Live Capture",badge:"LIVE CAPTURE",priceHr:50,total:10000,hours:200,pros:76,quality:95,languages:"English / Yoruba",hands:93,blurred:7,seller:"OLDHAM FADE HOUSE",trust:4.9,location:"Oldham",emoji:"💈",gradient:"linear-gradient(135deg,#050505,#1A7CFF)",labels:["[00:01] clipper moves upward, fade blended","[00:08] razor defines hairline, brush clears"],buyers:"Dyna · Figure AI"},
+  {id:"d8",title:"Tailor Bundle — 1,000 hrs Sewing + Pattern Cutting",category:"Tailor",type:"Bundle",badge:"BUNDLE",priceHr:100,total:100000,hours:1000,pros:210,quality:97,languages:"Yoruba / English",hands:85,blurred:15,seller:"MYFACE ATELIER NETWORK",trust:4.9,location:"Lagos + Oldham",emoji:"✂️",gradient:"linear-gradient(135deg,#FF8A00,#1A7CFF)",labels:["[00:01] pattern chalked on ankara, scissors cut","[00:14] seam pinned, machine stitch started"],buyers:"Figure AI · Physical Intelligence"},
+  {id:"d9",title:"Language — Yoruba Market Talk + Cooking Narration",category:"Language",type:"Language",badge:"LANGUAGE",priceHr:120,total:12000,hours:100,pros:42,quality:98,languages:"Yoruba / English",hands:76,blurred:24,seller:"YORUBA VOICE LAB",trust:4.9,location:"Lagos",emoji:"🗣️",gradient:"linear-gradient(135deg,#00E5C0,#FFE600)",labels:["[00:01] speaker names ingredients in Yoruba","[00:06] repeats phrase, then English gloss"],buyers:"Mercor · Encord"},
+  {id:"d10",title:"Mechanic Bundle — 1,000 hrs EV + Engine Rebuild",category:"Mechanic",type:"Bundle",badge:"BUNDLE",priceHr:100,total:100000,hours:1000,pros:145,quality:96,languages:"English / Hausa",hands:90,blurred:10,seller:"NAIROBI + MANCHESTER GARAGE",trust:4.8,location:"Nairobi + Manchester",emoji:"🔧",gradient:"linear-gradient(135deg,#1A7CFF,#8FFF4A)",labels:["[00:01] socket removes engine mount bolts","[00:11] gasket inspected, surface cleaned"],buyers:"Defined.ai · Kinetic Blocks"},
+  {id:"d11",title:"Chef Bundle — 1,000 hrs West African + UK Kitchens",category:"Chef",type:"Bundle",badge:"BUNDLE",priceHr:100,total:100000,hours:1000,pros:180,quality:95,languages:"Hausa / Yoruba / English",hands:87,blurred:13,seller:"CHEF COLLECTIVE UK + NG",trust:4.9,location:"Lagos + Manchester",emoji:"👨🏾‍🍳",gradient:"linear-gradient(135deg,#FFE600,#00E5C0)",labels:["[00:01] knife dices onion, board wiped","[00:08] pan deglazed, stock added"],buyers:"Surge AI · Scale AI"},
+  {id:"d12",title:"Language — Swahili + Pidgin Work Talk",category:"Language",type:"Language",badge:"LANGUAGE",priceHr:120,total:9600,hours:80,pros:38,quality:94,languages:"Swahili / Pidgin / English",hands:72,blurred:28,seller:"NAIROBI VOICE LAB",trust:4.8,location:"Nairobi",emoji:"🎙️",gradient:"linear-gradient(135deg,#8FFF4A,#1A7CFF)",labels:["[00:01] speaker greets customer in Swahili","[00:07] work instruction repeated in Pidgin"],buyers:"Troveo · Mercor"},
 ];
+
+function enquireHref(title: string) {
+  return `/dataset-store/buyers?dataset=${encodeURIComponent(title)}#enquiry`;
+}
+
+function typeBadge(type: string) {
+  return type.toUpperCase();
+}
 
 function Pill({
   children,
@@ -96,13 +99,9 @@ export default function B2BDatasetStorePage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [typeTab, setTypeTab] = useState('All');
-  const [priceFilter, setPriceFilter] = useState('All');
   const [location, setLocation] = useState('All');
   const [quality, setQuality] = useState('All');
   const [language, setLanguage] = useState('All');
-  const [cart, setCart] = useState<string[]>([]);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [license, setLicense] = useState('Single lab');
   const [preview, setPreview] = useState<Dataset | null>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -121,17 +120,10 @@ export default function B2BDatasetStorePage() {
     hours: '20',
     location: 'Lagos',
     language: 'Yoruba',
-    price: '60',
     seller: '',
   });
   const [formMsg, setFormMsg] = useState('');
   const [formBusy, setFormBusy] = useState(false);
-  const [orderMsg, setOrderMsg] = useState('');
-  const [orderBusy, setOrderBusy] = useState(false);
-  const [withdrawMethod, setWithdrawMethod] = useState('Opay');
-  const [withdrawAmount, setWithdrawAmount] = useState('250');
-  const [withdrawMsg, setWithdrawMsg] = useState('');
-  const [withdrawBusy, setWithdrawBusy] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -144,7 +136,7 @@ export default function B2BDatasetStorePage() {
         ? 'Live Supabase listings connected.'
         : isSupabaseConfigured
           ? 'Using local fallback until dataset tables are applied.'
-          : 'Local demo store — apply supabase/dataset_store.sql for live sales.',
+          : 'Local catalogue — apply supabase/dataset_store.sql for live listings.',
     );
   };
 
@@ -159,7 +151,7 @@ export default function B2BDatasetStorePage() {
             title: r.title,
             category: r.category,
             type: r.capture_type,
-            badge: r.badge || '',
+            badge: typeBadge(r.capture_type),
             priceHr: Number(r.price_hr),
             total: Number(r.total_price),
             hours: Number(r.hours),
@@ -204,12 +196,6 @@ export default function B2BDatasetStorePage() {
     return catalog.filter((d) => {
       if (category !== 'All' && d.category !== category) return false;
       if (typeTab !== 'All' && d.type !== typeTab) return false;
-      if (priceFilter !== 'All') {
-        if (priceFilter === '$33/hr' && d.priceHr > 40) return false;
-        if (priceFilter === '$97/hr' && !(d.priceHr >= 80 && d.priceHr <= 120)) return false;
-        if (priceFilter === '$300/hr' && d.priceHr < 100) return false;
-        if (priceFilter === 'Custom' && d.type !== 'Bundle') return false;
-      }
       if (location !== 'All' && !d.location.includes(location)) return false;
       if (quality === '90%+' && d.quality < 90) return false;
       if (quality === '95%+' && d.quality < 95) return false;
@@ -224,17 +210,7 @@ export default function B2BDatasetStorePage() {
       }
       return true;
     });
-  }, [catalog, search, category, typeTab, priceFilter, location, quality, language]);
-
-  const cartItems = catalog.filter((d) => cart.includes(d.id));
-  const cartTotal = cartItems.reduce((s, d) => s + d.total, 0);
-  const liveEarn = hrs * 50;
-  const recEarn = hrs * 60;
-
-  const addToCart = (id: string) => {
-    if (!cart.includes(id)) setCart([...cart, id]);
-    setCartOpen(true);
-  };
+  }, [catalog, search, category, typeTab, location, quality, language]);
 
   const submitListing = async () => {
     if (!form.title.trim() || !form.seller.trim()) {
@@ -251,7 +227,7 @@ export default function B2BDatasetStorePage() {
         hours: Number(form.hours) || 0,
         location: form.location,
         language: form.language,
-        price: Number(form.price) || 0,
+        price: 0,
         seller: form.seller.trim(),
       });
       await reloadListings();
@@ -263,7 +239,6 @@ export default function B2BDatasetStorePage() {
         hours: '20',
         location: 'Lagos',
         language: 'Yoruba',
-        price: '60',
         seller: '',
       });
     } catch (e: unknown) {
@@ -281,55 +256,13 @@ export default function B2BDatasetStorePage() {
     }
   };
 
-  const checkout = async () => {
-    if (cart.length === 0) {
-      setOrderMsg('Your cart is empty.');
-      return;
-    }
-    setOrderBusy(true);
-    setOrderMsg('');
-    try {
-      const res = await createDatasetOrder({
-        items: cartItems.map((d) => ({ id: d.id, title: d.title, total: d.total })),
-        license,
-        total: cartTotal,
-      });
-      setOrderMsg(
-        `Order saved (${res.source}) — ${cart.length} dataset(s), ${license} licence, $${cartTotal.toLocaleString()}.`,
-      );
-      setCart([]);
-    } catch (e: unknown) {
-      setOrderMsg(e instanceof Error ? e.message : 'Checkout could not be saved.');
-    }
-    setOrderBusy(false);
-  };
-
-  const withdraw = async () => {
-    if (Number(withdrawAmount) < 5) {
-      setWithdrawMsg('Minimum withdrawal is £5 / ₦5,000.');
-      return;
-    }
-    setWithdrawBusy(true);
-    setWithdrawMsg('');
-    try {
-      const res = await createPayoutRequest({
-        method: withdrawMethod,
-        amount: Number(withdrawAmount),
-      });
-      setWithdrawMsg(`Payout request saved (${res.source}) — £${withdrawAmount} via ${withdrawMethod}.`);
-    } catch (e: unknown) {
-      setWithdrawMsg(e instanceof Error ? e.message : 'Payout request could not be saved.');
-    }
-    setWithdrawBusy(false);
-  };
-
   return (
     <div
       data-safe-area-inset-root
       className="px-exchange-root min-h-screen overflow-x-clip"
       style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)' }}
     >
-      <ExchangeHeader cartCount={cart.length} onCart={() => setCartOpen(true)} />
+      <ExchangeHeader />
       <ExchangeHero />
       <ExchangeInfographics />
 
@@ -363,10 +296,9 @@ export default function B2BDatasetStorePage() {
                 ))}
               </div>
             </div>
-            <div className="grid gap-3 md:grid-cols-4">
+            <div className="grid gap-3 md:grid-cols-3">
               {[
                 ['TYPE', typeTab, setTypeTab, ['All', 'Live Capture', 'Recorded', 'Bundle', 'Language']],
-                ['PRICE', priceFilter, setPriceFilter, ['All', '$33/hr', '$97/hr', '$300/hr', 'Custom']],
                 [
                   'LOCATION',
                   location,
@@ -439,7 +371,7 @@ export default function B2BDatasetStorePage() {
                 <div className="relative overflow-hidden rounded-2xl p-4 text-white" style={{ background: d.gradient }}>
                   <span className="absolute right-4 top-3 text-[44px]">{d.emoji}</span>
                   <span className="inline-block rounded-full bg-black/25 px-2.5 py-1 font-mono2 text-[10px] font-bold backdrop-blur">
-                    {d.badge}
+                    {typeBadge(d.type)}
                   </span>
                   <div className="mt-10 pr-14 font-display text-[19px] font-bold leading-tight">{d.title}</div>
                   <div className="mt-2 flex items-center gap-1 text-[12px]">
@@ -480,13 +412,8 @@ export default function B2BDatasetStorePage() {
                 </div>
                 <div className="mt-4 flex items-center justify-between">
                   <div>
-                    <div className="font-display text-[22px] font-black">
-                      ${d.priceHr}
-                      <span className="text-[13px] font-medium text-[#5B6470]">/hr</span>
-                    </div>
-                    <div className="text-[12px] text-[#5B6470]">
-                      Total ${d.total.toLocaleString()} · {d.hours} hrs
-                    </div>
+                    <div className="font-display text-[22px] font-black">Enquire now</div>
+                    <div className="text-[12px] text-[#5B6470]">Volume and licence dependent</div>
                   </div>
                   <div className="text-right text-[11px]">
                     <div className="flex items-center justify-end gap-1 font-bold">
@@ -499,7 +426,7 @@ export default function B2BDatasetStorePage() {
                     </div>
                   </div>
                 </div>
-                <p className="mt-2 text-[11px] text-[#5B6470]">Bought by: {d.buyers}</p>
+                <p className="mt-2 text-[11px] text-[#5B6470]">Used by: {d.buyers}</p>
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -508,25 +435,17 @@ export default function B2BDatasetStorePage() {
                   >
                     <Play size={13} /> Preview 30 sec
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => addToCart(d.id)}
-                    className="flex items-center justify-center gap-1 rounded-full bg-[#F0E9DB] py-2.5 text-[12px] font-bold"
+                  <Link
+                    to={enquireHref(d.title)}
+                    className="flex items-center justify-center rounded-full bg-[#0A1931] py-2.5 text-[12px] font-bold text-white"
                   >
-                    <Plus size={14} /> Add to Cart
-                  </button>
+                    Enquire now
+                  </Link>
                 </div>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => addToCart(d.id)}
-                    className="rounded-full bg-[#0A1931] py-2.5 text-[12px] font-bold text-white"
-                  >
-                    Buy Dataset
-                  </button>
+                <div className="mt-2">
                   <a
                     href="/dataset-store/contributors"
-                    className="b2b-gradient rounded-full py-2.5 text-center text-[12px] font-bold text-[#0A1931]"
+                    className="b2b-gradient block rounded-full py-2.5 text-center text-[12px] font-bold text-[#0A1931]"
                   >
                     List Similar
                   </a>
@@ -546,7 +465,6 @@ export default function B2BDatasetStorePage() {
               onClick={() => {
                 setCategory('All');
                 setTypeTab('All');
-                setPriceFilter('All');
                 setLocation('All');
                 setQuality('All');
                 setLanguage('All');
@@ -593,7 +511,7 @@ export default function B2BDatasetStorePage() {
                   </div>
                   <b className="mt-1 block pr-6">{r.title}</b>
                   <p className="mt-1 text-[12px] text-[#5B6470]">
-                    {r.hours} hrs · {r.location} · {r.language} · ${r.price}/hr · {r.seller}
+                    {r.hours} hrs · {r.location} · {r.language} · {r.seller}
                   </p>
                   <p className="mt-2 text-[11px] text-[#999]">Listed {r.createdLabel}</p>
                 </div>
@@ -606,33 +524,36 @@ export default function B2BDatasetStorePage() {
       <section id="pricing" className="bg-[#0A1931] py-12 text-white">
         <div className="mx-auto max-w-[1280px] px-4">
           <p className="font-mono2 text-[11px] font-bold text-[#8FFF4A]">
-            DETAILED DATASET LISTINGS · TRANSPARENT RATES
+            DETAILED DATASET LISTINGS · ENQUIRE FOR ACCESS
           </p>
-          <h2 className="font-display mt-1 text-[32px] font-black">Know the rate before you buy or list</h2>
+          <h2 className="font-display mt-1 text-[32px] font-black">Availability and licence are confirmed on enquiry</h2>
+          <p className="mt-2 max-w-[640px] text-[14px] text-white/70">
+            No public price tag. Volume, annotations and licensing are confirmed during enquiry — not a shop rate.
+          </p>
           <div className="mt-6 grid gap-4 lg:grid-cols-3">
             {(
               [
                 [
                   'LIVE CAPTURE',
-                  'Live Egocentric $50/hr',
-                  'Live Teleoperation $50–$300/hr',
-                  'Live Directed $30–$100/hr',
-                  'Live Language $40–$120/hr',
-                  'Live QA $25–$75/hr',
+                  'Live Egocentric',
+                  'Live Teleoperation',
+                  'Live Directed',
+                  'Live Language',
+                  'Live QA',
                 ],
                 [
                   'RECORDED',
-                  'Median $33/hr',
-                  'Offer $97/hr',
-                  '$1–$4/min · $60–$240/hr',
-                  'Defined.ai $100–$300/hr',
-                  'Veritone refined $1,000/hr',
+                  'Hands-in-view packs',
+                  'Sample labels included',
+                  'Consent-cleared footage',
+                  'Quality gate before list',
+                  'Download or API delivery',
                 ],
                 [
                   'BUNDLES',
-                  '1,000 hrs Tailor $50k–$500k',
-                  '1,000 hrs Mechanic EV $50k–$500k',
-                  '1,000 hrs Chef $50k–$500k',
+                  '1,000 hrs Tailor',
+                  '1,000 hrs Mechanic EV',
+                  '1,000 hrs Chef',
                   'Exclusive licence on request',
                   'API + download delivery',
                 ],
@@ -651,12 +572,18 @@ export default function B2BDatasetStorePage() {
               </div>
             ))}
           </div>
+          <Link
+            to="/dataset-store/buyers#enquiry"
+            className="mt-6 inline-flex rounded-full bg-[#FFE500] px-5 py-3 text-[13px] font-extrabold text-black"
+          >
+            Enquire now
+          </Link>
         </div>
       </section>
 
       <section id="labs" className="mx-auto grid max-w-[1280px] gap-6 px-4 py-12 lg:grid-cols-2">
         <div className="rounded-[24px] border border-[#D4CBB8] bg-[#FFFDF7] p-6 shadow-[0_12px_32px_rgba(10,25,49,0.08)]">
-          <p className="font-mono2 text-[11px] font-bold text-[#1A7CFF]">FOR LABS · BUY DATASET FLOW</p>
+          <p className="font-mono2 text-[11px] font-bold text-[#1A7CFF]">FOR LABS · ENQUIRE FLOW</p>
           <h3 className="font-display mt-1 text-[28px] font-black">From search to training data in four steps</h3>
           <ol className="mt-5 space-y-4">
             {[
@@ -664,8 +591,8 @@ export default function B2BDatasetStorePage() {
               ['2', 'Preview 30 sec + Check Quality', 'Watch the sample, read labels, check the Quality Score.'],
               [
                 '3',
-                'Buy / License',
-                'Checkout with Stripe. Choose Single, Multi-lab or Exclusive. Download or API access.',
+                'Enquire now',
+                'Availability, volume, annotations and licensing are confirmed during enquiry — not a public price tag.',
               ],
               ['4', 'Train your robot', 'Use labelled, consent-cleared video in your pipeline.'],
             ].map(([n, t, d]) => (
@@ -700,7 +627,7 @@ export default function B2BDatasetStorePage() {
               [
                 '4',
                 'List on Store',
-                'Earn $50 live + $60–$220 recorded per hour. Withdraw via Stripe / Opay / PalmPay / M-Pesa.',
+                'Eligible licensed hours only. Pay is never guaranteed. Connecting a payout method is not a forecast.',
               ],
             ].map(([n, t, d]) => (
               <li key={n} className="flex gap-3 rounded-2xl bg-[#FFFDF7] p-3">
@@ -727,20 +654,19 @@ export default function B2BDatasetStorePage() {
               onChange={(e) => setHrs(Number(e.target.value))}
               className="b2b-range mt-3 w-full"
             />
-            <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+            <div className="mt-2 grid grid-cols-2 gap-2 text-center">
               <div className="rounded-xl bg-[#F0E9DB] p-2">
-                <div className="text-[11px]">Live</div>
-                <b>${liveEarn}</b>
-              </div>
-              <div className="rounded-xl bg-[#F0E9DB] p-2">
-                <div className="text-[11px]">Recorded</div>
-                <b>${recEarn}</b>
+                <div className="text-[11px]">Live hours / week</div>
+                <b>{hrs}</b>
               </div>
               <div className="b2b-gradient rounded-xl p-2">
-                <div className="text-[11px]">Total / week</div>
-                <b>${liveEarn + recEarn}</b>
+                <div className="text-[11px]">Eligible only</div>
+                <b>Not guaranteed</b>
               </div>
             </div>
+            <p className="mt-2 text-[11px] text-[#5B6470]">
+              Hours captured are not a pay forecast. Eligible licensed hours only.
+            </p>
           </div>
         </div>
       </section>
@@ -821,16 +747,6 @@ export default function B2BDatasetStorePage() {
                 className="mt-1 w-full rounded-xl border border-[#D4CBB8] bg-[#FFFDF7] px-3 py-2.5 text-[13px]"
               />
             </label>
-            <label className="block">
-              <span className="text-[12px] font-bold">Price / hour ($)</span>
-              <input
-                type="number"
-                min={1}
-                value={form.price}
-                onChange={(e) => setForm({ ...form, price: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-[#D4CBB8] bg-[#FFFDF7] px-3 py-2.5 text-[13px]"
-              />
-            </label>
           </div>
           <button
             type="button"
@@ -845,62 +761,23 @@ export default function B2BDatasetStorePage() {
 
         <div className="space-y-6">
           <div id="wallet" className="rounded-[24px] bg-[#0A1931] p-6 text-white">
-            <div className="flex justify-between">
-              <b className="font-display">Dataset Wallet</b>
-              <Wallet />
-            </div>
-            <div className="mt-4">
-              <div className="text-[12px] text-white/60">Balance</div>
-              <div className="font-display text-[32px] font-black">
-                £1,240 <span className="text-[18px] text-white/60">+ $850</span>
-              </div>
-            </div>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px]">
-              <div className="rounded-xl bg-white/10 py-2">
-                Bookings
-                <br />
-                <b>£640</b>
-              </div>
-              <div className="rounded-xl bg-white/10 py-2">
-                Dataset
-                <br />
-                <b>$850</b>
-              </div>
-              <div className="rounded-xl bg-white/10 py-2">
-                Gifts
-                <br />
-                <b>£120</b>
-              </div>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <select
-                value={withdrawMethod}
-                onChange={(e) => setWithdrawMethod(e.target.value)}
-                className="rounded-xl bg-white px-3 py-2.5 text-[13px] text-[#0A1931]"
-              >
-                {['Opay', 'PalmPay', 'M-Pesa', 'Bank', 'Airtime', 'Stripe'].map((m) => (
-                  <option key={m}>{m}</option>
-                ))}
-              </select>
-              <input
-                type="number"
-                min={5}
-                value={withdrawAmount}
-                onChange={(e) => setWithdrawAmount(e.target.value)}
-                aria-label="Withdrawal amount in pounds"
-                className="rounded-xl bg-white px-3 py-2.5 text-[13px] text-[#0A1931]"
-              />
-            </div>
-            <button
-              type="button"
-              disabled={withdrawBusy}
-              onClick={withdraw}
-              className="b2b-gradient mt-2 w-full rounded-full py-3 text-[13px] font-bold text-[#0A1931] disabled:opacity-50"
+            <b className="font-display text-[20px]">Need this dataset?</b>
+            <p className="mt-2 text-[13px] text-white/70">
+              Availability, volume and licensing are confirmed during enquiry. Eligible licensed hours only
+              — never a shop rate or cash-out.
+            </p>
+            <Link
+              to="/dataset-store/buyers#enquiry"
+              className="b2b-gradient mt-4 inline-flex w-full items-center justify-center rounded-full py-3 text-[13px] font-bold text-[#0A1931]"
             >
-              {withdrawBusy ? 'Saving request…' : 'Request Withdrawal'}
-            </button>
-            <p className="mt-2 text-[11px] text-white/60">Min withdraw £5 / ₦5,000.</p>
-            {withdrawMsg ? <p className="mt-2 text-[12px] text-[#8FFF4A]">{withdrawMsg}</p> : null}
+              Enquire now
+            </Link>
+            <Link
+              to="/dataset-store/contributors/onboarding"
+              className="mt-2 inline-flex w-full items-center justify-center rounded-full border border-white/20 py-3 text-[13px] font-bold text-white"
+            >
+              List as a contributor
+            </Link>
           </div>
           <div id="quality" className="rounded-[24px] border border-[#D4CBB8] bg-[#FFFDF7] p-6">
             <div className="flex items-center gap-4">
@@ -975,12 +852,12 @@ export default function B2BDatasetStorePage() {
           {showConfig ? (
             <div className="mt-4 grid gap-3 font-mono2 text-[12px] md:grid-cols-3">
               {[
-                ['dataset_catalog', 'id · title · category · capture_type · price_hr · hours · quality'],
-                ['dataset_listings', 'supplier packs · consent · status · price_hr'],
-                ['dataset_orders + items', 'licence · total · Stripe session · line items'],
-                ['dataset_wallets', 'balance_gbp · balance_usd'],
-                ['dataset_payout_requests', 'Opay / PalmPay / M-Pesa / Stripe · min £5'],
-                ['RLS', 'public catalogue read · own listings/orders/payouts'],
+                ['dataset_catalog', 'id · title · category · capture_type · hours · quality'],
+                ['dataset_listings', 'supplier packs · consent · status'],
+                ['dataset_enquiries', 'buyer enquiry · pack title · licence type'],
+                ['dataset_wallets', 'eligible hours — never a public shop balance'],
+                ['dataset_payout_requests', 'payout method after eligible hours'],
+                ['RLS', 'public catalogue read · own listings/enquiries'],
               ].map(([t, d]) => (
                 <div key={t} className="rounded-2xl bg-[#FFFDF7] p-4">
                   <b>{t}</b>
@@ -991,22 +868,22 @@ export default function B2BDatasetStorePage() {
           ) : null}
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
-              to="/revenue-model"
+              to="/dataset-store/buyers#enquiry"
               className="inline-flex h-10 items-center rounded-full bg-[#FFC300] px-4 text-sm font-extrabold text-[#0A1931]"
             >
-              Revenue Model →
+              Enquire now
             </Link>
             <Link
-              to="/go-live-expenditure"
+              to="/dataset-store/buyers"
               className="inline-flex h-10 items-center rounded-full border border-[#D4CBB8] bg-[#FFFDF7] px-4 text-sm font-bold"
             >
-              Go Live Expenditure
+              For buyers
             </Link>
             <Link
-              to="/video-to-cash"
+              to="/dataset-store/contributors"
               className="inline-flex h-10 items-center rounded-full bg-[#0A1931] px-4 text-sm font-extrabold text-white"
             >
-              Video → Cash
+              For contributors
             </Link>
           </div>
         </div>
@@ -1025,6 +902,9 @@ export default function B2BDatasetStorePage() {
               <a href="#datasets" className="block">
                 Datasets
               </a>
+              <Link to="/dataset-store/buyers#enquiry" className="block">
+                Enquire now
+              </Link>
               <a href="#labs" className="block">
                 For Labs
               </a>
@@ -1042,82 +922,6 @@ export default function B2BDatasetStorePage() {
         </div>
       </footer>
       </div>
-
-      {cartOpen ? (
-        <div className="fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setCartOpen(false)} />
-          <aside className="b2b-rise absolute right-0 top-0 h-full w-full max-w-[420px] overflow-y-auto bg-[#FFFDF7] p-5 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-[20px] font-bold">Cart · {cart.length}</h3>
-              <button
-                type="button"
-                onClick={() => setCartOpen(false)}
-                aria-label="Close cart"
-                className="rounded-full border border-[#D4CBB8] p-2"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            {cartItems.length === 0 ? (
-              <p className="mt-6 text-[13px] text-[#5B6470]">
-                Your cart is empty. Add a dataset to start a licence order.
-              </p>
-            ) : (
-              <div className="mt-4 space-y-3">
-                {cartItems.map((d) => (
-                  <div key={d.id} className="flex gap-3 rounded-2xl border border-[#D4CBB8] p-3">
-                    <span className="text-[28px]">{d.emoji}</span>
-                    <div className="min-w-0 flex-1">
-                      <b className="block text-[13px] leading-tight">{d.title}</b>
-                      <p className="text-[12px] text-[#5B6470]">
-                        ${d.priceHr}/hr · {d.hours} hrs
-                      </p>
-                      <b className="text-[13px]">${d.total.toLocaleString()}</b>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setCart(cart.filter((x) => x !== d.id))}
-                      aria-label={`Remove ${d.title}`}
-                      className="self-start text-[#999]"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-            <label className="mt-5 block">
-              <span className="text-[12px] font-bold">Licence type</span>
-              <select
-                value={license}
-                onChange={(e) => setLicense(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#D4CBB8] bg-white px-3 py-2.5 text-[13px]"
-              >
-                <option>Single lab</option>
-                <option>Multi-lab</option>
-                <option>Exclusive</option>
-              </select>
-            </label>
-            <div className="mt-4 flex justify-between text-[15px] font-bold">
-              <span>Total</span>
-              <span>${cartTotal.toLocaleString()}</span>
-            </div>
-            <button
-              type="button"
-              disabled={orderBusy || cart.length === 0}
-              onClick={checkout}
-              className="mt-4 w-full rounded-full bg-[#0A1931] py-3.5 text-[13px] font-bold text-white disabled:opacity-50"
-            >
-              {orderBusy ? 'Saving order…' : 'Checkout — Stripe (demo)'}
-            </button>
-            {orderMsg ? <p className="mt-3 text-[13px] font-medium">{orderMsg}</p> : null}
-            <p className="mt-3 text-[11px] text-[#5B6470]">
-              Licence terms: labelled video for internal model training. No resale of raw footage. Consent
-              and blur settings travel with the licence.
-            </p>
-          </aside>
-        </div>
-      ) : null}
 
       {preview ? (
         <div className="fixed inset-0 z-50 grid place-items-center p-4">
@@ -1175,16 +979,12 @@ export default function B2BDatasetStorePage() {
                 ))}
               </ul>
               <div className="mt-4 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    addToCart(preview.id);
-                    setPreview(null);
-                  }}
-                  className="flex-1 rounded-full bg-[#0A1931] py-3 text-[13px] font-bold text-white"
+                <Link
+                  to={enquireHref(preview.title)}
+                  className="flex-1 rounded-full bg-[#0A1931] py-3 text-center text-[13px] font-bold text-white"
                 >
-                  Add to Cart — ${preview.total.toLocaleString()}
-                </button>
+                  Enquire now
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -1201,13 +1001,12 @@ export default function B2BDatasetStorePage() {
         </div>
       ) : null}
 
-      <button
-        type="button"
-        onClick={() => setCartOpen(true)}
+      <Link
+        to="/dataset-store/buyers#enquiry"
         className="fixed bottom-20 right-5 z-40 flex items-center gap-2 rounded-full bg-[#0A1931] py-3 pl-4 pr-5 text-[13px] font-bold text-white shadow-2xl md:bottom-5"
       >
-        <ShoppingCart size={17} /> Cart · {cart.length} · ${cartTotal.toLocaleString()}
-      </button>
+        Enquire now
+      </Link>
     </div>
   );
 }

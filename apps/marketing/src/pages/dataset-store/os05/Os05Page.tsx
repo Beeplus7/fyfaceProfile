@@ -265,7 +265,7 @@ export default function Os05Page() {
   if (!brief) {
     return (
       <div className="px-os05 mx-auto max-w-[1280px] px-4 py-16">
-        <p className="font-display text-2xl font-bold">{loading ? 'Opening studio…' : apiError || 'No briefs in OS 04 yet.'}</p>
+        <p className="font-head text-2xl font-bold">{loading ? 'Opening studio…' : apiError || 'No briefs in OS 04 yet.'}</p>
         <Link to="/dataset-store/os04" className="mt-4 inline-block text-sm font-bold text-[#8FFF4A]">
           Open Tasks
         </Link>
@@ -279,7 +279,7 @@ export default function Os05Page() {
         <p className="text-[11px] font-bold tracking-[0.18em] text-white/60">OS 05 · CAPTURE STUDIO</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-[clamp(1.6rem,3.4vw,2.35rem)] font-extrabold leading-tight">Capture Wizard</h1>
+            <h1 className="font-head text-[clamp(1.6rem,3.4vw,2.35rem)] font-extrabold leading-tight">Capture Wizard</h1>
             <p className="mt-1 max-w-xl text-sm text-[#B9B0D6]">MICA walks the take with you. Original is never overwritten. Eligible credits only.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -336,9 +336,9 @@ export default function Os05Page() {
                   <span className="font-mono2 text-[11px] text-[#8E86AD]">
                     {b.id} · {b.skill}
                   </span>
-                  <span className="font-display font-bold text-[#8FFF4A]">{b.pay} MFC eligible</span>
+                  <span className="font-head font-bold text-[#8FFF4A]">{b.pay} MFC eligible</span>
                 </div>
-                <h2 className="font-display mt-2 text-xl font-extrabold [overflow-wrap:anywhere]">{b.task}</h2>
+                <h2 className="font-head mt-2 text-xl font-extrabold [overflow-wrap:anywhere]">{b.task}</h2>
                 <p className="text-sm text-[#B9B0D6]">
                   {b.mount} · Deadline {b.deadline}
                 </p>

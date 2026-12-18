@@ -4,7 +4,8 @@ import { ArrowLeft, Mic, Send } from 'lucide-react';
 import PortalChrome from '../portal/PortalChrome';
 import { loadPortalSession } from '../portal/session';
 import { nextTurnB, type ScriptTurnB } from '../../../lib/mica-b/script';
-import { loadBuyer, saveBuyer, startBuyer } from '../../../lib/mica-b/store';
+import { hydrateBuyer, loadBuyer, saveBuyer, startBuyer } from '../../../lib/mica-b/store';
+import { readSessionCookie } from '../../../lib/production/session';
 import { scoreBuyer } from '../../../lib/mica-b/readiness';
 import {
   BUYER_PHASES,
@@ -46,19 +47,29 @@ export default function MicaBOnboardingPage() {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const session = loadPortalSession();
-    const existing = loadBuyer();
-    const started =
-      existing ||
-      startBuyer({
-        company: {
-          email: session?.email,
-          contactName: session?.name,
-        },
-      });
-    setMem(started);
-    const ids = started.conversation.filter((m) => m.role === 'system').map((m) => m.text);
-    setDoneIds(ids.filter((id) => id.startsWith('turn:')).map((id) => id.slice(5)));
+    let cancelled = false;
+    void (async () => {
+      const session = loadPortalSession();
+      const existing = loadBuyer();
+      const code = new URLSearchParams(window.location.search).get('user') || readSessionCookie()?.code || '';
+      const remote = existing ? null : await hydrateBuyer(code);
+      const started =
+        existing ||
+        remote ||
+        startBuyer({
+          company: {
+            email: session?.email,
+            contactName: session?.name,
+          },
+        });
+      if (cancelled) return;
+      setMem(started);
+      const ids = started.conversation.filter((m) => m.role === 'system').map((m) => m.text);
+      setDoneIds(ids.filter((id) => id.startsWith('turn:')).map((id) => id.slice(5)));
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

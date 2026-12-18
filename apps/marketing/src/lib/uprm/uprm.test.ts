@@ -40,6 +40,8 @@ import {
   markBannerShown,
   writeUprmEvent,
 } from './db.ts';
+import { COMMAND_REQUESTS, matchesRequestFilter, requestFromBrief } from './requestFeed.ts';
+import type { TaskBrief } from '../os04/schema.ts';
 
 function stamp() {
   return Date.now().toString(36).slice(-6);
@@ -299,4 +301,48 @@ test('10. Role separation: contributor cannot see buyer UPRM data; buyer cannot 
   const ev = await writeUprmEvent('MF-0001', 'contributor', 'certified', 'CERT-001');
   assert.equal(ev.eventType, 'certified');
   assert.equal(ev.linkedId, 'CERT-001');
+});
+
+test('11. Request feed: Image-2 cards, no VGC / cash-out / shop rates; command-center brief maps without buyerCompany', () => {
+  const blob = JSON.stringify(COMMAND_REQUESTS);
+  assert.ok(!/VGC|16k|22k|25k|FREE|cash-out guaranteed|\$\d/i.test(blob));
+  assert.equal(COMMAND_REQUESTS.length, 6);
+  assert.ok(COMMAND_REQUESTS.every((r) => /eligible|spend-only/i.test(`${r.rate} ${r.formula} ${r.mfc}`)));
+  assert.ok(matchesRequestFilter(COMMAND_REQUESTS[0], 'Oldham', ''));
+  assert.ok(matchesRequestFilter(COMMAND_REQUESTS[2], 'Language', 'yoruba'));
+  assert.equal(matchesRequestFilter(COMMAND_REQUESTS[1], 'Urgent', ''), false);
+  const brief: TaskBrief = {
+    id: 'TB-001',
+    taskName: 'Make Jollof Rice — Full Sequence',
+    skill: 'Cooking',
+    techSpec: { resolution: '1080p', fps: 60, codec: 'H.264', mount: 'Chest', angle: '45° down', fov: 'Standard' },
+    startStage: 'Prep',
+    endStage: 'Plate',
+    steps: ['Prep ingredients', 'Heat oil'],
+    mustShow: ['Hands', 'Tool'],
+    mustNotShow: ['Faces', 'Kids'],
+    environment: 'Domestic',
+    countries: ['Nigeria', 'UK'],
+    levelMin: 'L3',
+    qaMin: 90,
+    needVideos: 100,
+    needContributors: 30,
+    payPerVideo: 40,
+    deadline: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10),
+    licence: 'Non-exclusive',
+    licenceScope: 'Non-exclusive',
+    buyerId: 'seed-buyer-kitchen',
+    buyerCompany: 'Kitchen robotics lab',
+    status: 'Matching',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  const mapped = requestFromBrief({ ...brief, buyerCompany: '' });
+  assert.equal(mapped.id, 'Jollof-100');
+  assert.ok(!mapped.buyer.toLowerCase().includes('kitchen'));
+  assert.ok(!/\$/.test(mapped.rate));
+  assert.ok(/MFC/.test(mapped.mfc));
+  const desk = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../pages/dataset-store/uprm/ContributorDesk.tsx'), 'utf8');
+  assert.ok(/Task Request Feeds/.test(desk));
+  assert.ok(!/All 10 OS/.test(desk));
 });

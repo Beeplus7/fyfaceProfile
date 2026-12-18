@@ -1,87 +1,146 @@
 .px-os06 {
-  --ink: #050505;
+  --ink: #0b0b1e;
   --yellow: #ffe600;
   --mint: #8fff4a;
   --teal: #00e5c0;
   --orange: #ff8a00;
-  --paper: #f4f2ea;
-  --surface: #ffffff;
-  --muted: #6b6b66;
-  --line: #e2ded0;
-  --red: #ff2d2d;
-  --green: #0fa35a;
-  background: var(--paper);
-  color: var(--ink);
+  --purple: #8b5cf6;
+  --line: rgba(255, 255, 255, 0.12);
+  color: #f6f3ff;
   font-family: Inter, system-ui, sans-serif;
 }
-.px-os06 .font-head {
+.px-os06 .font-head,
+.px-os06 .font-display {
   font-family: Poppins, Inter, sans-serif;
+  letter-spacing: -0.02em;
 }
 .px-os06 .font-mono2 {
-  font-family: 'JetBrains Mono', monospace;
-}
-.px-os06 .grad-m {
-  background: linear-gradient(90deg, var(--mint), var(--teal), var(--yellow), var(--orange));
-}
-.px-os06 .grad-text {
-  background: linear-gradient(90deg, #2bae3a, #00a99d, #b79a00, #e86a00);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 .px-os06 .glass {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 18px 40px rgba(5, 5, 5, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.1) inset,
+    0 10px 28px rgba(8, 4, 24, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .px-os06 .card {
   border-radius: 24px;
-  background: var(--surface);
+}
+.px-os06 .btn-lime {
+  background: #8fff4a;
+  color: #0b0b1e;
+  font-weight: 800;
+  border-radius: 16px;
+}
+.px-os06 .btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  font-weight: 700;
+}
+.px-os06 button {
+  cursor: pointer;
+}
+.px-os06 button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.px-os06 textarea,
+.px-os06 input[type='text'],
+.px-os06 input[type='search'],
+.px-os06 input:not([type]) {
+  background: rgba(8, 6, 22, 0.7);
   border: 1px solid var(--line);
-  box-shadow: 0 10px 30px rgba(5, 5, 5, 0.06);
+  border-radius: 14px;
+  color: #f6f3ff;
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+  outline: none;
 }
-.px-os06 .slide-in {
-  animation: os06SlideIn 0.45s ease both;
+.px-os06 textarea:focus,
+.px-os06 input:focus {
+  border-color: var(--mint);
 }
-@keyframes os06SlideIn {
+.px-os06 input[type='range'] {
+  accent-color: var(--mint);
+  width: 100%;
+}
+.px-os06 .chip {
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f6f3ff;
+  padding: 8px 16px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.px-os06 .chip.active {
+  background: #8fff4a;
+  color: #0b0b1e;
+  border-color: #8fff4a;
+}
+.px-os06 .pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #8fff4a;
+  box-shadow: 0 0 0 0 rgba(143, 255, 74, 0.6);
+  animation: os06pulse 1.4s infinite;
+}
+@keyframes os06pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(143, 255, 74, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(143, 255, 74, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(143, 255, 74, 0);
+  }
+}
+.px-os06 .reveal {
+  animation: os06slide 0.35s ease both;
+}
+@keyframes os06slide {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-.px-os06 .bar-track {
+.px-os06 .bar {
   height: 10px;
   border-radius: 999px;
-  background: #ece9dc;
+  background: rgba(0, 0, 0, 0.4);
   overflow: hidden;
 }
-.px-os06 .bar-fill {
+.px-os06 .bar > div {
   height: 100%;
+  background: linear-gradient(90deg, #8fff4a, #00e5c0, #8b5cf6);
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--mint), var(--teal));
 }
-.px-os06 input,
-.px-os06 textarea,
-.px-os06 select,
-.px-os06 button {
-  font-family: inherit;
+.px-os06 .ticker {
+  animation: os06ticker 0.5s ease both;
 }
-.px-os06 button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
+@keyframes os06ticker {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
 }
-.px-os06::-webkit-scrollbar,
-.px-os06 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.px-os06 .no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-.px-os06::-webkit-scrollbar-thumb,
-.px-os06 *::-webkit-scrollbar-thumb {
-  background: #d8d3c2;
-  border-radius: 99px;
+.px-os06 .no-scrollbar {
+  scrollbar-width: none;
 }
